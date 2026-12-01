@@ -607,6 +607,7 @@ table.lgt tr.favR td{background:rgba(255,255,255,.10);}table.lgt tr.favR td:firs
 .lgFavLine{margin:14px 0 0;font-size:14px;color:var(--chalk);}
 .lgFavLine b{border-bottom:3px solid var(--tc);}
 .dmRow{margin:6px 0;}
+.dmSub button{font-size:13px;opacity:.9;}   /* 文字での受け渡しは控えめに（主はファイル） */
 
 /* 限界突破の印（金の稲妻） */
 .bolt{display:inline-block;width:1.05em;height:1.05em;fill:var(--gold);vertical-align:-0.15em;margin:0 3px;filter:drop-shadow(0 0 1px rgba(0,0,0,.35));}
@@ -1814,9 +1815,11 @@ table.lgRs td.ra{width:auto;}
         <div class="setH" data-c="F">球場</div>
         <div class="row" id="repairRow" data-c="F"><button id="btnRepair" type="button">壊れた設備を修復</button></div>
         <div class="setH" data-c="T">データ管理</div>
-        <p class="note" data-c="T">このゲームの記録をまとめて文字にして書き出し、別の端末・ブラウザや新しい場所（引っ越し先）で読み込めます。ペナント・観戦手帳・HRダービー・歴代記録・実績・作った選手・壊れた球場・設定が入ります。</p>
-        <label class="tg tg2" data-c="T"><span class="tgT">観戦手帳の写真も入れる<small>入れると文字がとても長くなります</small></span><input type="checkbox" id="dmPh" checked></label>
-        <div class="row dmRow" data-c="T"><button type="button" id="dmExp">書き出す</button><button type="button" id="dmImp">読み込む</button></div>
+        <p class="note" data-c="T">このゲームの記録をまとめて1つのファイルに保存し、別の端末・ブラウザや新しい場所（引っ越し先）で読み込めます。ペナント・観戦手帳・HRダービー・歴代記録・実績・作った選手・壊れた球場・設定が入ります。</p>
+        <label class="tg tg2" data-c="T"><span class="tgT">観戦手帳の写真も入れる<small>入れるとファイルが大きくなります</small></span><input type="checkbox" id="dmPh" checked></label>
+        <div class="row dmRow" data-c="T"><button type="button" id="dmSave">ファイルに保存</button><button type="button" id="dmLoad">ファイルから読み込む</button></div>
+        <input type="file" id="dmFile" accept=".txt,.gkb,text/plain" hidden>
+        <div class="row dmRow dmSub" data-c="T"><button type="button" id="dmExp">文字でコピー</button><button type="button" id="dmImp">文字を貼って読み込む</button></div>
         <textarea id="dmIO" class="lgIO" data-c="T" hidden aria-label="記録の文字"></textarea>
         <p class="note" id="dmNote" data-c="T"></p>
         <label class="tg tg2" data-c="T"><span class="tgT">デバッグモード<small>リプレーの報告ボタン・エラーの記録</small></span><input type="checkbox" id="optDebug"></label>
@@ -1934,13 +1937,13 @@ function errRec(kind,msg,stack){try{const m=String(msg||"").slice(0,300),s=Strin
     let mode="";try{mode=typeof G!=="undefined"&&G?String(G.mode):"";}catch(e){}
     const last=ERRLOG[ERRLOG.length-1];
     let save=true;if(last&&last.m===m&&last.s===s){last.n=(last.n||1)+1;last.t2=new Date().toISOString();save=last.n<=3||last.n%60===0;}   /* 同じエラーが続いたら回数だけ数える（毎フレーム出るエラーで埋まらない） */
-    else{ERRLOG.push({t:new Date().toISOString(),v:"v237",k:kind,m,s,mode,n:1});while(ERRLOG.length>ERR_MAX)ERRLOG.shift();}
+    else{ERRLOG.push({t:new Date().toISOString(),v:"v238",k:kind,m,s,mode,n:1});while(ERRLOG.length>ERR_MAX)ERRLOG.shift();}
     if(save){try{localStorage.setItem(ERR_KEY,JSON.stringify(ERRLOG));}catch(e){}   /* 毎フレーム出るエラーで書き込み続けない */
     if(errUi)errUi();}}catch(e){}}
 window.addEventListener("error",e=>{if(e&&e.message)errRec("error",e.message,(e.error&&e.error.stack)||((e.filename||"")+":"+e.lineno+":"+e.colno));});
 window.addEventListener("unhandledrejection",e=>{const r=e&&e.reason;errRec("promise",r&&r.message||String(r),r&&r.stack);});
 {const ce=console.error.bind(console);console.error=(...a)=>{ce(...a);const x=a.find(v=>v&&v.stack);errRec("console",a.map(v=>v&&v.message||String(v)).join(" "),x&&x.stack);};}   /* 受け止めて画面には出さないエラー（3Dの準備に失敗など）も残す */
-function errText(){const h=[`限界突破ベースボール v237 のエラーの記録（${ERRLOG.length}件）`,`コピーした時刻：${new Date().toISOString()}`,`画面：${innerWidth}x${innerHeight}・倍率${devicePixelRatio||1}`,`端末：${navigator.userAgent}`,""];
+function errText(){const h=[`限界突破ベースボール v238 のエラーの記録（${ERRLOG.length}件）`,`コピーした時刻：${new Date().toISOString()}`,`画面：${innerWidth}x${innerHeight}・倍率${devicePixelRatio||1}`,`端末：${navigator.userAgent}`,""];
   ERRLOG.forEach((e,i)=>{h.push(`#${i+1} ${e.t}${e.n>1?`（${e.n}回・最後 ${e.t2}）`:""} ${e.v} ${e.k} 場面:${e.mode||"-"}`,e.m,e.s,"");});return h.join("\n");}
 /* 打球速度の表示用：打球の飛び方はそのまま、数字だけ実際の野球に近づける（250km/h以下は0.78倍、600km/hにかけて1倍へ） */
 const nf=n=>(n==null||n===""||isNaN(+n))?String(n??""):(+n).toLocaleString("ja-JP",{maximumFractionDigits:3});   /* 数字の3桁区切り（1,234） */
@@ -3749,14 +3752,39 @@ async function dmPack(withPh){const ls={};for(let i=0;i<localStorage.length;i++)
 async function dmUnpack(t){t=t.replace(/\s+/g,"");if(t.startsWith("GKB1:")){const bin=atob(t.slice(5)),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const js=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).text();return JSON.parse(js);}
   if(t.startsWith("GKB0:"))return JSON.parse(decodeURIComponent(escape(atob(t.slice(5)))));
   const L=lgMigrate(JSON.parse(decodeURIComponent(escape(atob(t)))));if(!L)throw 0;return {v:0,ls:{[LG_KEY]:JSON.stringify(L)}};}   /* 前のペナントだけの書き出し */
-$("dmExp").addEventListener("click",async()=>{const io=$("dmIO"),nt=$("dmNote");nt.textContent="まとめています…";let t="";try{t=await dmPack($("dmPh").checked);}catch(e){nt.textContent="書き出せませんでした。";return;}
-  io.hidden=false;io.readOnly=true;io.value=t;io.select();let ok=false;try{if(navigator.clipboard){await navigator.clipboard.writeText(t);ok=true;}}catch(err){}
-  nt.textContent=(ok?"コピーしました。":"下の文字を長押しで全部選んでコピーしてください。")+`（${nf(Math.round(t.length/1024))}KB）引っ越し先の「設定 → データ管理 → 読み込む」に貼りつけてください。`;});
-$("dmImp").addEventListener("click",async()=>{const io=$("dmIO"),nt=$("dmNote");if(io.hidden||io.readOnly){io.hidden=false;io.readOnly=false;io.value="";io.focus();nt.textContent="書き出した文字を欄に貼りつけて、もう一度「読み込む」を押してください。今の記録は、読み込んだ記録で置き換わります。";return;}
-  const t=io.value.trim();if(!t)return;let D=null;try{D=await dmUnpack(t);if(!D||!D.ls)throw 0;}catch(err){nt.textContent="読み込めませんでした。書き出した文字をそのまま全部貼りつけてください。";return;}
-  try{for(const k in D.ls)if(/^genkai/.test(k))localStorage.setItem(k,D.ls[k]);}catch(e){nt.textContent="保存できませんでした（ブラウザの空きが足りない可能性があります）。";return;}
+/* 受け渡し（2026-12-02 州さん：書き出した文字がちょうど2万字で切れ、読み込めなかった。コピーか貼りつけの上限）：
+   主はファイル（保存＝ダウンロード。前のアーティファクトでは「ファイルを渡す」機能、読み込み＝ファイルを選ぶ）。
+   文字でも渡せるよう残し、長い時は DM_PART 字ずつ「GKBP:番号/全部:」を頭に付けて分けてコピーする（読み込みは続けて貼れば順に並べ直す） */
+const DM_PART=12000;let dmParts=null,dmPartI=0;
+function dmJoin(t){t=t.replace(/\s+/g,"");if(!/GKBP:\d+\/\d+:/.test(t))return {t};const P={};let n=0;t.split(/(?=GKBP:\d+\/\d+:)/).forEach(x=>{const m=/^GKBP:(\d+)\/(\d+):(.*)$/.exec(x);if(m){P[+m[1]]=m[3];n=+m[2];}});
+  const miss=[];for(let i=1;i<=n;i++)if(P[i]==null)miss.push(i);return miss.length?{miss,n}:{t:Array.from({length:n},(_,i)=>P[i+1]).join("")};}
+async function dmApply(D,nt){try{for(const k in D.ls)if(/^genkai/.test(k))localStorage.setItem(k,D.ls[k]);}catch(e){nt.textContent="保存できませんでした（ブラウザの空きが足りない可能性があります）。";return;}
   if(D.ph&&typeof ntDb==="function"){try{const db=await ntDb();await new Promise(ok=>{const tx=db.transaction("ph","readwrite"),st=tx.objectStore("ph");for(const k in D.ph)st.put(D.ph[k],k);tx.oncomplete=ok;tx.onerror=ok;});}catch(e){}}
-  nt.textContent="読み込みました。開き直します…";setTimeout(()=>location.reload(),900);});
+  nt.textContent="読み込みました。開き直します…";setTimeout(()=>location.reload(),900);}
+async function dmRead(t,nt,file){let D=null;const j=dmJoin(t);if(j.miss){nt.textContent=`分けてコピーした文字のうち、${j.miss.join("・")}番目（全部で${j.n}つ）がありません。全部を続けて貼りつけてください。`;return;}
+  try{D=await dmUnpack(j.t);if(!D||!D.ls)throw 0;}catch(err){nt.textContent=file?"読み込めませんでした。このゲームで保存したファイルを選んでください。":(/^GKB[01]:/.test(j.t)?"文字が途中で切れています（長すぎてコピーか貼りつけに収まらなかった可能性があります）。「ファイルに保存」で受け渡してください。":"読み込めませんでした。書き出した文字をそのまま全部貼りつけてください。");return;}
+  await dmApply(D,nt);}
+function dmFname(){const d=new Date(),z=n=>String(n).padStart(2,"0");return `genkai-baseball-${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}.txt`;}
+$("dmSave").addEventListener("click",async()=>{const nt=$("dmNote");$("dmIO").hidden=true;nt.textContent="まとめています…";let t="";try{t=await dmPack($("dmPh").checked);}catch(e){nt.textContent="書き出せませんでした。";return;}
+  const name=dmFname(),kb=nf(Math.max(1,Math.round(t.length/1024)));
+  try{const C=window.claude&&typeof window.claude.use==="function"?await window.claude.use("downloads"):null;   /* 前のアーティファクト：ページから直接はダウンロードできないので「ファイルを渡す」機能で */
+    if(C){await C.save({filename:name,data:t});nt.textContent=`保存しました（${name}・${kb}KB）。引っ越し先の「設定 → データ管理 → ファイルから読み込む」で選んでください。`;return;}}catch(e){if(window.claude){nt.textContent=e&&e.code==="declined"?"保存をやめました。":"ファイルを保存できませんでした。下の「文字でコピー」で受け渡してください。";return;}}
+  try{const u=URL.createObjectURL(new Blob([t],{type:"text/plain"})),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
+    nt.textContent=`保存しました（${name}・${kb}KB。ダウンロードの所に入ります）。引っ越し先の「設定 → データ管理 → ファイルから読み込む」で選んでください。`;}catch(e){nt.textContent="ファイルを保存できませんでした。下の「文字でコピー」で受け渡してください。";}});
+$("dmLoad").addEventListener("click",()=>{$("dmNote").textContent="";const f=$("dmFile");f.value="";f.click();});
+$("dmFile").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0],nt=$("dmNote");if(!f)return;nt.textContent="読み込んでいます…（今の記録は、読み込んだ記録で置き換わります）";let t="";try{t=await f.text();}catch(err){nt.textContent="ファイルを開けませんでした。";return;}await dmRead(t,nt,true);});
+async function dmCopy(t){let ok=false;try{if(navigator.clipboard){await navigator.clipboard.writeText(t);ok=true;}}catch(err){}return ok;}
+$("dmExp").addEventListener("click",async()=>{const io=$("dmIO"),nt=$("dmNote"),b=$("dmExp");
+  if(dmParts&&dmPartI<dmParts.length){const t=dmParts[dmPartI],i=dmPartI+1,n=dmParts.length;io.hidden=false;io.readOnly=true;io.value=t;io.select();const ok=await dmCopy(t);dmPartI++;
+    nt.textContent=`${i}/${n} を${ok?"コピーしました":"下の欄から長押しで全部選んでコピーしてください"}。引っ越し先の「文字を貼って読み込む」の欄に貼りつけて、`+(i<n?`戻って「${i+1}/${n} をコピー」を押してください（欄には続けて貼りつけます）。`:"最後に「文字を貼って読み込む」を押してください。");
+    b.textContent=i<n?`${i+1}/${n} をコピー`:"文字でコピー";if(i>=n)dmParts=null;return;}
+  nt.textContent="まとめています…";let t="";try{t=await dmPack($("dmPh").checked);}catch(e){nt.textContent="書き出せませんでした。";return;}
+  if(t.length>DM_PART){const n=Math.ceil(t.length/DM_PART);dmParts=Array.from({length:n},(_,i)=>`GKBP:${i+1}/${n}:`+t.slice(i*DM_PART,(i+1)*DM_PART));dmPartI=0;b.textContent=`1/${n} をコピー`;io.hidden=true;
+    nt.textContent=`長いので${n}つに分けてコピーします（全部で${nf(Math.round(t.length/1024))}KB）。「1/${n} をコピー」から順に押して、引っ越し先の欄に続けて貼りつけてください。ファイルで渡せるなら「ファイルに保存」が確実です。`;return;}
+  io.hidden=false;io.readOnly=true;io.value=t;io.select();const ok=await dmCopy(t);
+  nt.textContent=(ok?"コピーしました。":"下の文字を長押しで全部選んでコピーしてください。")+`（${nf(Math.max(1,Math.round(t.length/1024)))}KB）引っ越し先の「設定 → データ管理 → 文字を貼って読み込む」に貼りつけてください。`;});
+$("dmImp").addEventListener("click",async()=>{const io=$("dmIO"),nt=$("dmNote");if(io.hidden||io.readOnly){io.hidden=false;io.readOnly=false;io.value="";io.focus();nt.textContent="書き出した文字を欄に貼りつけて（分けてコピーした時は全部を続けて）、もう一度「文字を貼って読み込む」を押してください。今の記録は、読み込んだ記録で置き換わります。";return;}
+  const t=io.value.trim();if(!t)return;await dmRead(t,nt,false);});
 /* ---------- ペナントを何年も：年齢・成長・引退・新人・移籍・表彰・選手の記録 ----------
    選手は年をまたいで残る（uid で同じ人と分かる）。年齢は1年ごとに1つ上がり、若手は伸び、30歳を過ぎると少しずつ衰え、35歳前後で引退する。
    看板の曲芸師（star）と、エディットした選手（ed）は年を取らず、能力も変わらず、引退もしない。カードで「能力を変えない」（keep）を選んだ選手も能力は変わらない。
@@ -6974,6 +7002,7 @@ const W3=(()=>{
     renderer.setScissorTest(false);renderer.setViewport(0,0,W,H);renderer.setClearColor(0x0b1220,1);renderer.clear();
     renderer.setViewport(VP.x,H-VP.y-VP.h,VP.w,VP.h);renderer.setScissor(VP.x,H-VP.y-VP.h,VP.w,VP.h);renderer.setScissorTest(true);
     /* カメラのすぐ前（2.5m以内）にいる捕手は描かない：打った直後はまだ打席のカメラ（捕手の真後ろ）なので、守備の動きで出した捕手が画面いっぱいに映っていた */
+    {const C=figures.catcher;if(WATCH&&!G.menu&&!inField&&C&&C._vis===false&&(G.mode==="ready"||G.mode==="windup"||G.mode==="flight"||G.mode==="after")&&(camera.position.y>5||Math.hypot(camera.position.x,camera.position.z)>8)){C.setVisible(true);C.place(FIELDERS[1][1],FIELDERS[1][2],Math.PI,false);C.apply(body(CROUCH));}}   /* 打席の視点を選んでいても、カメラがまだ遠く（攻守交代の上からの絵のまま打者が構えた時など）なら捕手を出す（2026-12-02 州さん：打者が構えた瞬間に捕手が消えた） */
     let cHid=false;{const C=figures.catcher;if(C&&C.root&&C.root.visible!==false&&C._vis!==false){const p=C.root.position;if(Math.hypot(p.x-camera.position.x,p.z-camera.position.z)<2.5){C.setVisible(false);cHid=true;}}}
     if(MOB&&!mobUsed)MOB.forEach(f=>f.setVisible(false));   /* 借りた人形は、使った場面の間だけ見せる */
     /* トップ画面の主役（G.menu）：捕手は出さない。打者はロケッツの赤（アトム）・金のバット、正面と後ろから強い光（フィギュアのような艶） */
@@ -7530,7 +7559,7 @@ function drawChange(){const C=G.chg,W0=WATCH;if(!C||!W0)return;{const h=C.dur*0.
   line(`${W0.inn}回${W0.top?"表":"裏"}`,y,fs,css("--amber"));line(`${W0.teams[W0.top?0:1].name}の攻撃`,y+fs*1.15,Math.round(fs*0.75),css("--chalk"));ctx.restore();}
 function render(dt){
   ctx.clearRect(0,0,W,H);
-  ctx.save();ctx.font=`600 ${Math.round(Math.max(9,U*0.022))}px ${css("--f-body")}`;ctx.textAlign="right";ctx.textBaseline="bottom";ctx.fillStyle="rgba(230,236,248,.32)";ctx.fillText("v237",W-6,H-4);ctx.restore();   /* 版数（スクショでどの版か分かるように） */
+  ctx.save();ctx.font=`600 ${Math.round(Math.max(9,U*0.022))}px ${css("--f-body")}`;ctx.textAlign="right";ctx.textBaseline="bottom";ctx.fillStyle="rgba(230,236,248,.32)";ctx.fillText("v238",W-6,H-4);ctx.restore();   /* 版数（スクショでどの版か分かるように） */
   {const rb=$("replayBar");const want=G.mode!=="replay"||!!G._dbEndRep;   /* ダービーの結果の画面の後ろのリプレーは、操作のボタンを出さない */if(rb.hidden!==want)rb.hidden=want;const sk=$("repSkipBtn");if(sk.hidden!==want)sk.hidden=want;for(const id of ["repPauseBtn","repBackBtn","repShareBtn","repRptBtn"]){const e=$(id);const w2=id==="repRptBtn"?(want||!DB.debug||!(WATCH||rptFbOK())):want;if(e.hidden!==w2){e.hidden=w2;if(!w2&&id!=="repRptBtn"&&id!=="repShareBtn")repPauseMark();}}const bd=$("repBand");if(bd.hidden!==want)bd.hidden=want;const five=!$("repRptBtn").hidden;if(!bd.classList.contains("four"))bd.classList.add("four");if(bd.classList.contains("five")!==five)bd.classList.toggle("five",five);}   /* シェア（準備中）はいつも、報告はデバッグモードの時だけ一番上に */   /* 報告ボタンは、報告を作れる場面だけ */   /* リプレーのスキップは試合前と同じ右下のボタン */
   {const ib=$("introSkipBtn");const iw=!(inGame&&WATCH&&G.mode==="intro"&&G.intro&&G.intro.full);if(ib.hidden!==iw)ib.hidden=iw;}   /* 試合開始前の場面だけ「スキップ」 */
   {const vb=$("viewBar");const want=!WATCH||G.mode==="replay"||G.mode==="over"||!inGame||(G.mode==="intro"&&!!G.intro&&!!G.intro.full);   /* 開始前の場面は視点が決まっているので出さない（右下は「スキップ」だけ） */if(vb.hidden!==want)vb.hidden=want;}   /* 観戦モードの視点ボタン（リプレイ中はリプレイのボタン） */
@@ -7931,21 +7960,21 @@ $("weScenes").addEventListener("click",e=>{const b=e.target.closest("button.scRo
    中身は JSON を deflate して base64 にしたもの（圧縮できない端末では、そのまま base64） */
 /* フリーバッティングの報告：打球の数字（速さ・角度・方向・打者）と、崩れた所・壊れたスコアボード。手元で同じ打球を計算し直して調べる（tools/report.js） */
 function rptFbOK(){const R=G.replay,r=R&&R.res;return !WATCH&&!!(r&&r.EV!=null&&r.LA!=null&&r.sp!=null);}
-async function rptFb(){const R=G.replay,r=R.res;const o={v:"v237",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,fb:{EV:r.EV,LA:r.LA,sp:r.sp,bat:r._bat||null,kind:r.kind,label:r.label,dist:r.dist,hitBoard:!!r.hitBoard,pens:(r.pens||[]).map(p=>p.what),hits:(r.hits||[]).map(p=>p.what)},view:R.view,zones:W3.zonesOut?W3.zonesOut():[],sb:W3.sbParts?W3.sbParts():[]};
+async function rptFb(){const R=G.replay,r=R.res;const o={v:"v238",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,fb:{EV:r.EV,LA:r.LA,sp:r.sp,bat:r._bat||null,kind:r.kind,label:r.label,dist:r.dist,hitBoard:!!r.hitBoard,pens:(r.pens||[]).map(p=>p.what),hits:(r.hits||[]).map(p=>p.what)},view:R.view,zones:W3.zonesOut?W3.zonesOut():[],sb:W3.sbParts?W3.sbParts():[]};
   const js=JSON.stringify(o);let code;
   try{const cs=new CompressionStream("deflate-raw");const buf=await new Response(new Blob([js]).stream().pipeThrough(cs)).arrayBuffer();let bin="";const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)bin+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));code="GBR1:"+btoa(bin);}
   catch(e){code="GBR0:"+btoa(unescape(encodeURIComponent(js)));}
-  return `限界突破ベースボール v237 の場面の報告\n場面：フリーバッティング ${r.label||r.kind||""}（飛距離 ${r.dist!=null?r.dist+"m":"-"}・打球角度 ${Math.round(r.LA)}°）\n視点：${R.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
+  return `限界突破ベースボール v238 の場面の報告\n場面：フリーバッティング ${r.label||r.kind||""}（飛距離 ${r.dist!=null?r.dist+"m":"-"}・打球角度 ${Math.round(r.LA)}°）\n視点：${R.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
 async function rptText(){const W=WATCH,R=G.replay;if(!R)return null;if(rptFbOK())return rptFb();if(!W)return null;let s=R.scene||(W.scenes||[]).find(x=>x.r===R.res);
   if(!s&&R.res){const bt=wBt(),b=getB();s={inn:W.inn,top:W.top,score:W.runs.slice(),k:"play",r:R.res,name:b&&b.name,ord:((W.idx[bt]-1)%9)+1,runs:0,pre:{o:W.outs,b:W.bases.map(x=>!!x)}};}   /* プレーの直後のリプレーは、まだ経過の一覧に載っていない（打席の結果を数えるのはリプレーの後）。今の場面から作る */
   if(!s)return null;
   const {ids}=wsIds(W);const th=s.r&&s.r._sc?s.r._sc.thumb:null;if(th)s.r._sc.thumb=null;let sj;try{sj=wscSer(s,ids);}finally{if(th)s.r._sc.thumb=th;}
-  const o={v:"v237",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,view:W.view,spd:W.spd,teams:W.teams,sc:sj,inn:W.inn,top:W.top,runs:W.runs,line:W.line,scenes:(W.scenes||[]).length};
+  const o={v:"v238",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,view:W.view,spd:W.spd,teams:W.teams,sc:sj,inn:W.inn,top:W.top,runs:W.runs,line:W.line,scenes:(W.scenes||[]).length};
   const js=JSON.stringify(o);let code;
   try{const cs=new CompressionStream("deflate-raw");const buf=await new Response(new Blob([js]).stream().pipeThrough(cs)).arrayBuffer();let bin="";const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)bin+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));code="GBR1:"+btoa(bin);}
   catch(e){code="GBR0:"+btoa(unescape(encodeURIComponent(js)));}
   const lab=`${s.inn}回${s.top?"表":"裏"} ${s.name||""} ${scLabel(s)}`;
-  return `限界突破ベースボール v237 の場面の報告\n場面：${lab}\n視点：${W.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
+  return `限界突破ベースボール v238 の場面の報告\n場面：${lab}\n視点：${W.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
 function rptShow(t){const d=document.createElement("div");d.className="rptBox";d.innerHTML=`<div><b>この場面の報告</b><span style="font-size:13px;opacity:.8">自動でコピーできませんでした。下の文字を長押しで全部選んでコピーしてください。</span><textarea readonly></textarea><button type="button" class="primary">閉じる</button></div>`;d.querySelector("textarea").value=t;d.querySelector("button").onclick=()=>d.remove();document.body.appendChild(d);const ta=d.querySelector("textarea");ta.focus();ta.select();}
 $("repRptBtn").addEventListener("click",async()=>{const b=$("repRptBtn");const R=G.replay;const was=R&&R.paused;if(R)R.paused=true;   /* 作っている間は止めておく */
   let t=null;try{t=await rptText();}catch(e){t=null;}if(R&&!was)R.paused=false;if(!t){b.title="報告できませんでした";return;}DBG.lastRpt=t;   /* テスト用に最後の報告を残す */
