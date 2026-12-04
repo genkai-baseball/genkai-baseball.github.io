@@ -2134,13 +2134,13 @@ function errRec(kind,msg,stack){try{const m=String(msg||"").slice(0,300),s=Strin
     let mode="";try{mode=typeof G!=="undefined"&&G?String(G.mode):"";}catch(e){}
     const last=ERRLOG[ERRLOG.length-1];
     let save=true;if(last&&last.m===m&&last.s===s){last.n=(last.n||1)+1;last.t2=new Date().toISOString();save=last.n<=3||last.n%60===0;}   /* 同じエラーが続いたら回数だけ数える（毎フレーム出るエラーで埋まらない） */
-    else{ERRLOG.push({t:new Date().toISOString(),v:"v259",k:kind,m,s,mode,n:1});while(ERRLOG.length>ERR_MAX)ERRLOG.shift();}
+    else{ERRLOG.push({t:new Date().toISOString(),v:"v260",k:kind,m,s,mode,n:1});while(ERRLOG.length>ERR_MAX)ERRLOG.shift();}
     if(save){try{localStorage.setItem(ERR_KEY,JSON.stringify(ERRLOG));}catch(e){}   /* 毎フレーム出るエラーで書き込み続けない */
     if(errUi)errUi();}}catch(e){}}
 window.addEventListener("error",e=>{if(e&&e.message)errRec("error",e.message,(e.error&&e.error.stack)||((e.filename||"")+":"+e.lineno+":"+e.colno));});
 window.addEventListener("unhandledrejection",e=>{const r=e&&e.reason;errRec("promise",r&&r.message||String(r),r&&r.stack);});
 {const ce=console.error.bind(console);console.error=(...a)=>{ce(...a);const x=a.find(v=>v&&v.stack);errRec("console",a.map(v=>v&&v.message||String(v)).join(" "),x&&x.stack);};}   /* 受け止めて画面には出さないエラー（3Dの準備に失敗など）も残す */
-function errText(){const h=[`限界突破ベースボール v259 のエラーの記録（${ERRLOG.length}件）`,`コピーした時刻：${new Date().toISOString()}`,`画面：${innerWidth}x${innerHeight}・倍率${devicePixelRatio||1}`,`端末：${navigator.userAgent}`,""];
+function errText(){const h=[`限界突破ベースボール v260 のエラーの記録（${ERRLOG.length}件）`,`コピーした時刻：${new Date().toISOString()}`,`画面：${innerWidth}x${innerHeight}・倍率${devicePixelRatio||1}`,`端末：${navigator.userAgent}`,""];
   ERRLOG.forEach((e,i)=>{h.push(`#${i+1} ${e.t}${e.n>1?`（${e.n}回・最後 ${e.t2}）`:""} ${e.v} ${e.k} 場面:${e.mode||"-"}`,e.m,e.s,"");});return h.join("\n");}
 /* 打球速度の表示用：打球の飛び方はそのまま、数字だけ実際の野球に近づける（250km/h以下は0.78倍、600km/hにかけて1倍へ） */
 const nf=n=>(n==null||n===""||isNaN(+n))?String(n??""):(+n).toLocaleString("ja-JP",{maximumFractionDigits:3});   /* 数字の3桁区切り（1,234） */
@@ -6932,7 +6932,7 @@ const W3=(()=>{
     const figOf=a=>a.def===FIELDERS[0]?figures.pitcher:a.def===FIELDERS[1]?figures.catcher:figures.fielders.find(f=>f.def===a.def);
     figures.catcher.setVisible(t>0.35||pre||G.mode==="replay"||(WATCH&&WATCH.view!=="bat"))   /* リプレイ中はずっと表示 */;
     const rp0=G.mode==="replay"||G._pre;if(!rp0)res._crt=(res._crt||0)+dt;   /* 打球後の時間（実際の時計）。早送りでも視点の切り替えは同じ速さで */
-    const blend=rp0?smooth(clamp((t-0.12)/0.35,0,1)):smooth(clamp((res._crt-0.12/(G.field.rate||1))/0.9,0,1));const blendL=rp0?blend:smooth(clamp((res._crt-0.12/(G.field.rate||1))/0.5,0,1));   /* 向きは0.5秒で打球へ（上がるのは0.9秒でゆっくり。向きまで遅いと、引っぱった打球が打者の視点の横から出た） */const bigV=!!(WATCH&&WATCH.view&&WATCH.view!=="bat");   /* 観戦モードの打席以外の視点：投球中から大きい姿（打った瞬間に大きくならない） */
+    const blend=rp0?smooth(clamp((t-0.12)/0.35,0,1)):((res._crt||0)*(G.field.rate||1)>=0.15?1:0);   /* 打って0.15秒で中継カメラへ切り替え（体の大きさも同時に） */const bigV=!!(WATCH&&WATCH.view&&WATCH.view!=="bat");   /* 観戦モードの打席以外の視点：投球中から大きい姿（打った瞬間に大きくならない） */
     const fsc=FIG_SC*((G.mode==="replay"||G._pre||bigV)?FIELD_SC:lerp(1,FIELD_SC,blend));
     for(const f of [figures.pitcher,figures.catcher,...figures.fielders])f.k=fsc;figures.pitcher.k=fsc*pTall();
     let ballW=null;
@@ -7072,28 +7072,28 @@ const W3=(()=>{
     if(res.gone){const lp=res.path[res.path.length-1];if(t<lp.t-0.01)res._landFx=false;else if(!res._landFx&&!pre){res._landFx=true;bounceFx({x:lp.x,y:lp.y,h:0.3,nx:0,ny:0,nh:1,what:"地面",kmh:200,t:lp.t});}}
     if(res.hits&&res.hits.length){if(!res._hi||t<res.hits[0].t-0.01)res._hi=0;while(res._hi<res.hits.length&&t>=res.hits[res._hi].t){bounceFx(res.hits[res._hi]);res._hi++;}}
     if(res.kind==="HR"&&res.rest&&!res._cheered&&t>=res.rest.t){res._cheered=true;cheerAt(res.rest.x,res.rest.h,res.rest.y);}
-    /* カメラ（テレビ中継の作り）：カメラは球場の決まった場所に置き、動かすのは向きだけ。打球が画面の真ん中あたりにいる間は向きを変えず、端へ寄ってきたらばねでなめらかに追う。
-       カメラの切り替えはしない（州さんの判断）。カメラが打球を追って走り、向きもぴったり合わせていて、酔いやすかった */
-    const fx=bpos.x,fz=-bpos.z,L=Math.hypot(fx,fz);
-    if(!fcam||fcam.res!==res){const q0=!pre&&res.path&&res.path.length?pathAt(res,Math.min(t+0.6,res.T||t+0.6)):null;   /* 見る先の始まりは、0.6秒後に打球がいる所（打った瞬間の本塁の前の地面を見ると、11mの高さから下へ50°見下ろしてから上を向き直し、首を振るようで酔った。2026-12-04） */
-      const q1=q0?pathAt(res,Math.min(t+0.3,res.T||t+0.3)):null;   /* 左右は0.3秒後の所（先へ行きすぎると、横へ飛ぶ球が画面の端から出た） */
-      fcam={res,st:0,pos:V(0,11,-8),look:q0?V(q1.x,Math.min(Math.max(0.04,q0.h),30)*0.6,-q1.y):V(fx,Math.min(bpos.y,30)*0.6,fz),v:new T3.Vector3()};}
-    {const tgt=V(fx,Math.min(bpos.y,40)*0.75,fz),P=fcam.pos,dist=Math.max(5,tgt.distanceTo(P)),d=tgt.clone().sub(fcam.look),dl=d.length();
-      const dead=Math.tan(9*D2R)*dist,hard=Math.tan(24*D2R)*dist;   /* 真ん中から9°までは動かさない。24°より外へは出さない */
-      const goal=dl>dead?fcam.look.clone().addScaledVector(d,(dl-dead)/dl):fcam.look.clone();const om=3.4;
-      if(dt>0){const n=Math.max(1,Math.ceil(dt/0.008)),h=dt/n;for(let k=0;k<n;k++){const ac=goal.clone().sub(fcam.look).multiplyScalar(om*om).addScaledVector(fcam.v,-2*om);fcam.v.addScaledVector(ac,h);fcam.look.addScaledVector(fcam.v,h);}}
-      const d2=tgt.clone().sub(fcam.look),l2=d2.length();if(l2>hard){fcam.look.addScaledVector(d2,(l2-hard)/l2);}}
-    camera.position.copy(camBase.pos).lerp(fcam.pos,blend);
-    const lk=camBase.look.clone().lerp(fcam.look,blendL);
-    {const u=rp0?t:(res._crt||0)*(G.field.rate||1),lim=blend<1?2+8*blend:10+15*smooth(clamp((u-1.02)/1.2,0,1));const dv=lk.clone().sub(camera.position),hz=Math.hypot(dv.x,dv.z),mn=-Math.tan(lim*D2R)*hz;if(hz>0.5&&dv.y<mn)lk.y=camera.position.y+mn;}   /* 下を見る角度の限り：上がっていく間は10°まで（上がりながら下を向いて、そのあと上を向き直すと首を振るようで酔った）。上がりきってから1秒ほどかけて25°まで（近くのゴロも見られるように）。2026-12-04 */
-    if(G.shake>0){camera.position.x+=(rnd()-.5)*0.03*G.shake;camera.position.y+=(rnd()-.5)*0.03*G.shake;}
-    {camera.updateMatrixWorld();const wp=new T3.Vector3();camera.getWorldPosition(wp);const dv=lk.clone().sub(wp),hz=Math.hypot(dv.x,dv.z),pt=Math.atan2(dv.y,hz);   /* 手ブレ補正（2026-12-04 州さん：上がりきった所で縦にカクッと揺れた）：上下の向きを、なめらかに追うばね（行き過ぎない）でならす。急な切り返しがなだらかなカーブになる。左右はもとのばねのまま（打球を画面から外さない） */
-      if(!fcam.sm||fcam.sm.res!==res||!(dt>0)||dt>0.3)fcam.sm={res,pt,vp:0};
-      else{const S=fcam.sm,bv=bpos.clone().sub(wp),bpt=Math.atan2(bv.y,Math.hypot(bv.x,bv.z)),M=15*D2R;let tg=pt;
-        if(t>=0.25){if(tg<bpt-M)tg=bpt-M;else if(tg>bpt+M)tg=bpt+M;}   /* 打球が上下15°より外へ行きそうなら、目標をそちらへずらす（打った直後の0.25秒は、近くで急に上がる球に引っぱられないよう見ない） */
-        if(S.tf==null)S.tf=S.pt;const n=Math.max(1,Math.ceil(dt/0.008)),h=dt/n,om=9;
-        for(let k=0;k<n;k++){S.tf+=(tg-S.tf)*(1-Math.exp(-h/0.1));S.vp+=((S.tf-S.pt)*om*om-2*om*S.vp)*h;S.pt+=S.vp*h;}}   /* 目標を一度なめらかにしてから、ばねで追う（目標が急に動いても、向きの速さが急に変わらない） */
-      if(hz>0.01)lk.y=wp.y+Math.tan(fcam.sm.pt)*hz;}
+    /* カメラ（テレビ中継の作り。2026-12-04 作り直し 州さん：向きが打球を追い続けて「エースコンバット」になった。位置は固定、動きは一方向、単純に）
+       打って0.15秒は打者の視点のまま。そこで本塁の後ろ・高さ11mの中継カメラへパッと切り替える（せり上がらない）。位置はその後動かさない。
+       向きは切り替えた時に決める：マウンドの手前から打球の落ちる所まで（ホームランは入った所）が収まる向き。収まらない時は手前の側から始めて、落ちるまでに落ちる所の方へ一方向にゆっくり回す（戻らない・上下に切り返さない）。
+       打球を真ん中に入れ続ける追いかけはしない（速いライナーが画面の端を横切る・高いフライの頂点が上から出ることはある） */
+    if(!fcam||fcam.res!==res){const P=V(0,11,-8),dir=q=>{const w=V(q.x,q.h||0,q.y).sub(P);return {yw:Math.atan2(w.x,w.z),pt:Math.atan2(w.y,Math.hypot(w.x,w.z))};};
+      const pe=res.path&&res.path.length?res.path[res.path.length-1]:{x:0,y:30,h:0,t:2},Lp=res.kind==="HR"&&res.rest?{x:res.rest.x,y:res.rest.y,h:Math.min(res.rest.h||0,12)}:{x:pe.x,y:pe.y,h:0};   /* ホームラン以外は、打球が止まる・捕られる所（線際のヒットはフェンス際まで転がる） */
+      const tL=clamp(res.kind==="HR"&&res.rest?res.rest.t:(pe.t||res.T||2),0.6,4.5);
+      const dH=dir({x:0,y:20,h:0}),dL=dir(Lp);   /* 手前の端はマウンドの少し手前（本塁まで入れると真下を見下ろして、捕手が画面をふさいだ） */let dy=dL.yw-dH.yw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;
+      const hf=Math.atan(Math.tan(camera.fov*D2R/2)*camera.aspect)*0.8,vf=camera.fov*D2R/2*0.8;   /* 画面の端から少し内側まで */
+      const ys=Math.abs(dy)<=2*hf?dH.yw+dy/2:dH.yw+Math.sign(dy)*hf,ye=Math.abs(dy)<=2*hf?ys:dL.yw-Math.sign(dy)*hf*0.3;   /* 左右：両方収まれば真ん中で止めたまま。収まらなければ手前の端を画面の端に入れて始め、落ちる所が端から少し内側に来るまで回す */
+      const pL=Math.min(dL.pt,dH.pt),pU=Math.max(dL.pt,dH.pt),ps=clamp((dH.pt+dL.pt)/2,-20*D2R,4*D2R),pe2=pU-pL<=2*vf?ps:clamp(dL.pt+vf*0.3,-20*D2R,4*D2R);   /* 上下も同じ考え（下を見るのは20°まで） */
+      let dd=ye-ys;while(dd>Math.PI)dd-=2*Math.PI;while(dd<-Math.PI)dd+=2*Math.PI;   /* 真後ろ（±180°）をまたいでも回る向きを取り違えない */
+      fcam={res,pos:P,ys,ye:ys+dd,ps,pe:pe2,t0:0.15,t1:tL,hm:hf*0.75};}
+    const cut=rp0?1:((res._crt||0)*(G.field.rate||1)>=0.15?1:0);   /* 打って0.15秒で切り替え */
+    let lk;
+    if(cut<1){camera.position.copy(camBase.pos);lk=camBase.look.clone();if(G.shake>0){camera.position.x+=(rnd()-.5)*0.03*G.shake;camera.position.y+=(rnd()-.5)*0.03*G.shake;}}
+    else{const F=fcam,u=smooth(clamp((t-F.t0)/Math.max(0.3,F.t1-F.t0),0,1)),pt=lerp(F.ps,F.pe,u),sg=Math.sign(F.ye-F.ys);   /* 上下：ゆっくり始めてゆっくり止まる、一方向だけ */
+      if(F.yr==null){F.yr=F.ys;F.ysm=F.ys;F.yv=0;}
+      if(sg){const by=Math.atan2(bpos.x-F.pos.x,bpos.z-F.pos.z);let d=by-F.yr;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;   /* 左右：決めた向きへだけ回す。打球が画面の端に近づいた分だけ回し、戻さない（落ちる所の向きで止める） */
+        const need=F.yr+d-sg*F.hm;if((need-F.yr)*sg>0)F.yr=need;if((F.yr-F.ye)*sg>0)F.yr=F.ye;
+        if(dt>0){const om=4,n=Math.max(1,Math.ceil(dt/0.008)),h=dt/n;for(let k=0;k<n;k++){F.yv+=((F.yr-F.ysm)*om*om-2*om*F.yv)*h;F.ysm+=F.yv*h;}}}   /* なめらかに（行き過ぎないばね。決めた向きへしか動かない） */
+      const yw=F.ysm,c=Math.cos(pt);camera.position.copy(F.pos);lk=F.pos.clone().add(new T3.Vector3(Math.sin(yw)*c,Math.sin(pt),Math.cos(yw)*c).multiplyScalar(20));}
     camera.lookAt(lk);
     if((G.mode==="replay"||G._pre))replayCamera(res,t);else if(WATCH&&WATCH.view&&WATCH.view!=="bat")replayCamera(res,t,WATCH.view);   /* 観戦モード：選んだ視点で打球を追う */
     else{trail.visible=false;if(camera.near!==0.05||camera.far!==1600){camera.near=0.05;camera.far=1600;camera.updateProjectionMatrix();}scene.fog.near=150;scene.fog.far=520;}
@@ -8236,7 +8236,7 @@ function drawChange(){const C=G.chg,W0=WATCH;if(!C||!W0)return;{const h=C.dur*0.
   line(`${W0.inn}回${W0.top?"表":"裏"}`,y,fs,css("--amber"));line(`${W0.teams[W0.top?0:1].name}の攻撃`,y+fs*1.15,Math.round(fs*0.75),css("--chalk"));ctx.restore();}
 function render(dt){
   ctx.clearRect(0,0,W,H);
-  ctx.save();ctx.font=`600 ${Math.round(Math.max(9,U*0.022))}px ${css("--f-body")}`;ctx.textAlign="right";ctx.textBaseline="bottom";ctx.fillStyle="rgba(230,236,248,.32)";ctx.fillText("v259",W-6,H-4);ctx.restore();   /* 版数（スクショでどの版か分かるように） */
+  ctx.save();ctx.font=`600 ${Math.round(Math.max(9,U*0.022))}px ${css("--f-body")}`;ctx.textAlign="right";ctx.textBaseline="bottom";ctx.fillStyle="rgba(230,236,248,.32)";ctx.fillText("v260",W-6,H-4);ctx.restore();   /* 版数（スクショでどの版か分かるように） */
   {const rb=$("replayBar");const want=G.mode!=="replay"||!!G._dbEndRep;   /* ダービーの結果の画面の後ろのリプレーは、操作のボタンを出さない */if(rb.hidden!==want)rb.hidden=want;const sk=$("repSkipBtn");if(sk.hidden!==want)sk.hidden=want;for(const id of ["repPauseBtn","repBackBtn","repShareBtn","repRptBtn"]){const e=$(id);const w2=id==="repRptBtn"?(want||!DB.debug||!(WATCH||rptFbOK())):want;if(e.hidden!==w2){e.hidden=w2;if(!w2&&id!=="repRptBtn"&&id!=="repShareBtn")repPauseMark();}}const bd=$("repBand");if(bd.hidden!==want)bd.hidden=want;const five=!$("repRptBtn").hidden;if(!bd.classList.contains("four"))bd.classList.add("four");if(bd.classList.contains("five")!==five)bd.classList.toggle("five",five);}   /* シェア（準備中）はいつも、報告はデバッグモードの時だけ一番上に */   /* 報告ボタンは、報告を作れる場面だけ */   /* リプレーのスキップは試合前と同じ右下のボタン */
   {const ib=$("introSkipBtn");const iw=!(inGame&&WATCH&&G.mode==="intro"&&G.intro&&G.intro.full);if(ib.hidden!==iw)ib.hidden=iw;}   /* 試合開始前の場面だけ「スキップ」 */
   {const vb=$("viewBar");const want=(W3.walk&&W3.walk.on)||!WATCH||G.mode==="replay"||G.mode==="over"||!inGame||(G.mode==="intro"&&!!G.intro&&!!G.intro.full)||vsMe()||!$("vsPitch").hidden||vsHoldCam();   /* CPU対戦：自分で打つ・投げる時は視点のボタンを出さない（打席の視点・投手の後ろに決まる。球種のボタンと重なる） */   /* 開始前の場面は視点が決まっているので出さない（右下は「スキップ」だけ） */if(vb.hidden!==want)vb.hidden=want;}
@@ -8664,21 +8664,21 @@ $("weScenes").addEventListener("click",e=>{const b=e.target.closest("button.scRo
    中身は JSON を deflate して base64 にしたもの（圧縮できない端末では、そのまま base64） */
 /* フリーバッティングの報告：打球の数字（速さ・角度・方向・打者）と、崩れた所・壊れたスコアボード。手元で同じ打球を計算し直して調べる（tools/report.js） */
 function rptFbOK(){const R=G.replay,r=R&&R.res;return !WATCH&&!!(r&&r.EV!=null&&r.LA!=null&&r.sp!=null);}
-async function rptFb(){const R=G.replay,r=R.res;const o={v:"v259",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,fb:{EV:r.EV,LA:r.LA,sp:r.sp,bat:r._bat||null,kind:r.kind,label:r.label,dist:r.dist,hitBoard:!!r.hitBoard,pens:(r.pens||[]).map(p=>p.what),hits:(r.hits||[]).map(p=>p.what)},view:R.view,zones:W3.zonesOut?W3.zonesOut():[],sb:W3.sbParts?W3.sbParts():[]};
+async function rptFb(){const R=G.replay,r=R.res;const o={v:"v260",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,fb:{EV:r.EV,LA:r.LA,sp:r.sp,bat:r._bat||null,kind:r.kind,label:r.label,dist:r.dist,hitBoard:!!r.hitBoard,pens:(r.pens||[]).map(p=>p.what),hits:(r.hits||[]).map(p=>p.what)},view:R.view,zones:W3.zonesOut?W3.zonesOut():[],sb:W3.sbParts?W3.sbParts():[]};
   const js=JSON.stringify(o);let code;
   try{const cs=new CompressionStream("deflate-raw");const buf=await new Response(new Blob([js]).stream().pipeThrough(cs)).arrayBuffer();let bin="";const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)bin+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));code="GBR1:"+btoa(bin);}
   catch(e){code="GBR0:"+btoa(unescape(encodeURIComponent(js)));}
-  return `限界突破ベースボール v259 の場面の報告\n場面：フリーバッティング ${r.label||r.kind||""}（飛距離 ${r.dist!=null?r.dist+"m":"-"}・打球角度 ${Math.round(r.LA)}°）\n視点：${R.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
+  return `限界突破ベースボール v260 の場面の報告\n場面：フリーバッティング ${r.label||r.kind||""}（飛距離 ${r.dist!=null?r.dist+"m":"-"}・打球角度 ${Math.round(r.LA)}°）\n視点：${R.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
 async function rptText(){const W=WATCH,R=G.replay;if(!R)return null;if(rptFbOK())return rptFb();if(!W)return null;let s=R.scene||(W.scenes||[]).find(x=>x.r===R.res);
   if(!s&&R.res){const bt=wBt(),b=getB();s={inn:W.inn,top:W.top,score:W.runs.slice(),k:"play",r:R.res,name:b&&b.name,ord:((W.idx[bt]-1)%9)+1,runs:0,pre:{o:W.outs,b:W.bases.map(x=>!!x)}};}   /* プレーの直後のリプレーは、まだ経過の一覧に載っていない（打席の結果を数えるのはリプレーの後）。今の場面から作る */
   if(!s)return null;
   const {ids}=wsIds(W);const th=s.r&&s.r._sc?s.r._sc.thumb:null;if(th)s.r._sc.thumb=null;let sj;try{sj=wscSer(s,ids);}finally{if(th)s.r._sc.thumb=th;}
-  const o={v:"v259",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,view:W.view,spd:W.spd,teams:W.teams,sc:sj,inn:W.inn,top:W.top,runs:W.runs,line:W.line,scenes:(W.scenes||[]).length};
+  const o={v:"v260",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,view:W.view,spd:W.spd,teams:W.teams,sc:sj,inn:W.inn,top:W.top,runs:W.runs,line:W.line,scenes:(W.scenes||[]).length};
   const js=JSON.stringify(o);let code;
   try{const cs=new CompressionStream("deflate-raw");const buf=await new Response(new Blob([js]).stream().pipeThrough(cs)).arrayBuffer();let bin="";const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)bin+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));code="GBR1:"+btoa(bin);}
   catch(e){code="GBR0:"+btoa(unescape(encodeURIComponent(js)));}
   const lab=`${s.inn}回${s.top?"表":"裏"} ${s.name||""} ${scLabel(s)}`;
-  return `限界突破ベースボール v259 の場面の報告\n場面：${lab}\n視点：${W.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
+  return `限界突破ベースボール v260 の場面の報告\n場面：${lab}\n視点：${W.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
 function rptShow(t){const d=document.createElement("div");d.className="rptBox";d.innerHTML=`<div><b>この場面の報告</b><span style="font-size:13px;opacity:.8">自動でコピーできませんでした。下の文字を長押しで全部選んでコピーしてください。</span><textarea readonly></textarea><button type="button" class="primary">閉じる</button></div>`;d.querySelector("textarea").value=t;d.querySelector("button").onclick=()=>d.remove();document.body.appendChild(d);const ta=d.querySelector("textarea");ta.focus();ta.select();}
 $("repRptBtn").addEventListener("click",async()=>{const b=$("repRptBtn");const R=G.replay;const was=R&&R.paused;if(R)R.paused=true;   /* 作っている間は止めておく */
   let t=null;try{t=await rptText();}catch(e){t=null;}if(R&&!was)R.paused=false;if(!t){b.title="報告できませんでした";return;}DBG.lastRpt=t;   /* テスト用に最後の報告を残す */
