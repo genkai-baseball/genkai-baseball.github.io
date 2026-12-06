@@ -2200,13 +2200,13 @@ function errRec(kind,msg,stack){try{const m=String(msg||"").slice(0,300),s=Strin
     let mode="";try{mode=typeof G!=="undefined"&&G?String(G.mode):"";}catch(e){}
     const last=ERRLOG[ERRLOG.length-1];
     let save=true;if(last&&last.m===m&&last.s===s){last.n=(last.n||1)+1;last.t2=new Date().toISOString();save=last.n<=3||last.n%60===0;}   /* 同じエラーが続いたら回数だけ数える（毎フレーム出るエラーで埋まらない） */
-    else{ERRLOG.push({t:new Date().toISOString(),v:"v278",k:kind,m,s,mode,n:1});while(ERRLOG.length>ERR_MAX)ERRLOG.shift();}
+    else{ERRLOG.push({t:new Date().toISOString(),v:"v279",k:kind,m,s,mode,n:1});while(ERRLOG.length>ERR_MAX)ERRLOG.shift();}
     if(save){try{localStorage.setItem(ERR_KEY,JSON.stringify(ERRLOG));}catch(e){}   /* 毎フレーム出るエラーで書き込み続けない */
     if(errUi)errUi();}}catch(e){}}
 window.addEventListener("error",e=>{if(e&&e.message)errRec("error",e.message,(e.error&&e.error.stack)||((e.filename||"")+":"+e.lineno+":"+e.colno));});
 window.addEventListener("unhandledrejection",e=>{const r=e&&e.reason;errRec("promise",r&&r.message||String(r),r&&r.stack);});
 {const ce=console.error.bind(console);console.error=(...a)=>{ce(...a);const x=a.find(v=>v&&v.stack);errRec("console",a.map(v=>v&&v.message||String(v)).join(" "),x&&x.stack);};}   /* 受け止めて画面には出さないエラー（3Dの準備に失敗など）も残す */
-function errText(){const h=[`限界突破ベースボール v278 のエラーの記録（${ERRLOG.length}件）`,`コピーした時刻：${new Date().toISOString()}`,`画面：${innerWidth}x${innerHeight}・倍率${devicePixelRatio||1}`,`端末：${navigator.userAgent}`,""];
+function errText(){const h=[`限界突破ベースボール v279 のエラーの記録（${ERRLOG.length}件）`,`コピーした時刻：${new Date().toISOString()}`,`画面：${innerWidth}x${innerHeight}・倍率${devicePixelRatio||1}`,`端末：${navigator.userAgent}`,""];
   ERRLOG.forEach((e,i)=>{h.push(`#${i+1} ${e.t}${e.n>1?`（${e.n}回・最後 ${e.t2}）`:""} ${e.v} ${e.k} 場面:${e.mode||"-"}`,e.m,e.s,"");});return h.join("\n");}
 /* 打球速度の表示用：打球の飛び方はそのまま、数字だけ実際の野球に近づける（250km/h以下は0.78倍、600km/hにかけて1倍へ） */
 const nf=n=>(n==null||n===""||isNaN(+n))?String(n??""):(+n).toLocaleString("ja-JP",{maximumFractionDigits:3});   /* 数字の3桁区切り（1,234） */
@@ -5473,8 +5473,12 @@ const W3=(()=>{
   const KS_DEF={"river":{"a":-45,"d0":127,"d1":177},"bldgs":[{"x":-134.8,"y":388.7,"w":482.1,"d":203.3,"a":-45,"h":15},{"x":319.4,"y":237.2,"w":300,"d":220,"a":50.6,"h":15},{"x":537.5,"y":408.5,"w":300,"d":220,"a":0,"h":15},{"x":-534.9,"y":1173.8,"w":341,"d":171.8,"a":-27.6,"h":120},{"x":457.4,"y":1198,"w":304.7,"d":164.5,"a":0,"h":80}],"mtns":[{"x":-622.3,"y":622.3,"r":186.5,"h":122.1},{"x":-413.3,"y":808.2,"r":195,"h":106.3},{"x":-91.9,"y":1152.6,"r":237,"h":129.2},{"x":84.9,"y":1329.4,"r":208,"h":113.4},{"x":454.3,"y":909.9,"r":111.4,"h":75},{"x":602.6,"y":641.7,"r":97.7,"h":45},{"x":115.4,"y":856.2,"r":74.5,"h":20},{"x":216.6,"y":781.8,"r":61.4,"h":15},{"x":596,"y":910.8,"r":44.4,"h":25},{"x":309.4,"y":437.2,"r":35.7,"h":15},{"x":296.5,"y":730.9,"r":42.6,"h":5}],"rail":{"x0":787.7,"y0":813.9,"x1":-693.1,"y1":306.9},"sugi":[{"x":-91.9,"y":1152.6,"h":80}],"world":{"x":-15.3,"y":743.2,"r":811.1},"deco":3};
   function ksDefault(){return JSON.parse(JSON.stringify(KS_DEF));}
   /* スタジアムの場外（2026-12-06 州さん：スタジアム側の名所・まちづくり）：河川敷と同じ作り（ビル街・山・線路・一本杉・緑の飾り・町の丸と砂漠）で、川は無し。夜なのでビルの窓が光る */
-  const DM_DEF={"river":null,"bldgs":[{"x":0,"y":920,"w":420,"d":260,"a":0,"h":110},{"x":-600,"y":620,"w":300,"d":220,"a":30,"h":40},{"x":610,"y":640,"w":320,"d":220,"a":-30,"h":45},{"x":-360,"y":330,"w":240,"d":170,"a":45,"h":15},{"x":370,"y":330,"w":240,"d":170,"a":-45,"h":15}],
-    "mtns":[{"x":-700,"y":1130,"r":210,"h":130},{"x":-260,"y":1330,"r":200,"h":120},{"x":290,"y":1320,"r":230,"h":150},{"x":740,"y":1090,"r":200,"h":120}],"rail":{"x0":-900,"y0":440,"x1":900,"y1":470},"sugi":[{"x":290,"y":1320,"h":70}],"world":{"x":0,"y":700,"r":1000},"deco":2};
+  const DM_DEF={"river":null,"coast":{"a":0,"d":1350,"type":"port"},   /* スタジアムの場外の最初の配置：街（2026-12-07 州さん：奥に港、通り・街区・駅・公園・遊園地） */
+    "roads":[{"x0":-950,"y0":380,"x1":950,"y1":380},{"x0":-950,"y0":820,"x1":950,"y1":820},{"x0":-420,"y0":180,"x1":-420,"y1":1340},{"x0":420,"y0":180,"x1":420,"y1":1340},{"x0":0,"y0":560,"x1":0,"y1":1340}],
+    "bldgs":[{"x":-690,"y":600,"w":480,"d":400,"a":0,"h":70},{"x":690,"y":600,"w":480,"d":400,"a":0,"h":70},{"x":-210,"y":690,"w":380,"d":230,"a":0,"h":90},{"x":210,"y":690,"w":380,"d":230,"a":0,"h":90},
+      {"x":-690,"y":1060,"w":460,"d":440,"a":0,"h":50},{"x":210,"y":1080,"w":380,"d":480,"a":0,"h":60},{"x":690,"y":1060,"w":460,"d":440,"a":0,"h":55}],
+    "parks":[{"x":-210,"y":980,"w":360,"d":240,"a":0}],"stations":[{"x":-560,"y":446,"a":-1}],"amuse":[{"x":-210,"y":1220,"a":0}],
+    "mtns":[],"rail":{"x0":-900,"y0":440,"x1":900,"y1":470},"sugi":[],"world":{"x":0,"y":700,"r":1000},"deco":1};
   function dmDefault(){return JSON.parse(JSON.stringify(DM_DEF));}
   const KSL={kasen:ksDefault(),dome:dmDefault()};let KS_CTX="kasen";
   let KS_L=KSL.kasen,KS_FY,KS_R0,KS_R1,KS_F2;
@@ -5484,7 +5488,7 @@ const W3=(()=>{
   const KS_RW=4,KS_RTOP=21,KS_RDECK=12;   /* 線路：幅の半分・鉄橋の上の桁・線路の面の高さ */
   /* 配置を入れる（kind を省くと、いまの方）。いま使う方（KS_CTX）を KS_L にして、川の値を計算し直す。川が無ければ（スタジアム）川の判定は全部「無し」 */
   function ksLayout(L,kind){kind=kind||KS_CTX;if(L)KSL[kind]=JSON.parse(JSON.stringify(L));KS_L=KSL[KS_CTX];const R=KS_L.river;
-    if(R){const a=(R.a||0)*D2R;KS_CA=Math.cos(a);KS_SA=Math.sin(a);KS_R0=R.d0;KS_R1=Math.max(R.d0+10,R.d1);KS_FY=KS_R0-26;KS_F2=KS_R1+3;}else{KS_CA=1;KS_SA=0;KS_R0=-1e9;KS_R1=-1e9+1;KS_FY=-1e9;KS_F2=-1e9;}KS_L.bldgs=KS_L.bldgs||[];KS_L.mtns=KS_L.mtns||[];KS_L.sugi=KS_L.sugi||[];if(!KS_L.world)KS_L.world={x:0,y:850,r:1000};if(KS_L.deco==null)KS_L.deco=2;KS_L.bldgs.forEach(B=>{if(!B.h)B.h=36;});
+    if(R){const a=(R.a||0)*D2R;KS_CA=Math.cos(a);KS_SA=Math.sin(a);KS_R0=R.d0;KS_R1=Math.max(R.d0+10,R.d1);KS_FY=KS_R0-26;KS_F2=KS_R1+3;}else{KS_CA=1;KS_SA=0;KS_R0=-1e9;KS_R1=-1e9+1;KS_FY=-1e9;KS_F2=-1e9;}KS_L.bldgs=KS_L.bldgs||[];KS_L.mtns=KS_L.mtns||[];KS_L.sugi=KS_L.sugi||[];if(!KS_L.world)KS_L.world={x:0,y:850,r:1000};if(KS_L.deco==null)KS_L.deco=2;KS_L.bldgs.forEach(B=>{if(!B.h)B.h=36;});KS_L.roads=KS_L.roads||[];KS_L.parks=KS_L.parks||[];KS_L.stations=KS_L.stations||[];KS_L.amuse=KS_L.amuse||[];if(KS_L.coast===undefined)KS_L.coast=null;
     if(!R)KS_L.fbr=[];else if(!Array.isArray(KS_L.fbr))KS_L.fbr=ksFbrDef();}   /* 歩行用の橋（2026-12-06 州さん）：無ければ川の上流・中ほど・下流に1本ずつ */
   /* 歩行用の橋の最初の配置：川の真ん中の線のうち町の丸の中を4つに分けた3か所。鉄橋から60m以内なら少しずらす */
   function ksFbrDef(){const Wd=KS_L.world,wm=(KS_R0+KS_R1)/2,c=ksW(Wd.x,Wd.y),dd=Wd.r-40,hh=dd*dd-(wm-c[1])**2;if(hh<=0)return [];const h=Math.sqrt(hh);let ur=null;const Rl=KS_L.rail;
@@ -5504,7 +5508,7 @@ const W3=(()=>{
   const ksRail=(x,y)=>{const R=KS_L.rail;if(!R)return null;const dx=R.x1-R.x0,dy=R.y1-R.y0,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,px=x-R.x0,py=y-R.y0;return {u:px*ux+py*uy,d:Math.abs(px*uy-py*ux),L};};
   const ksOnBridge=(x,y)=>{const w=ksW(x,y)[1];return w>KS_R0-22&&w<KS_R1+22;};   /* 線路のうち川の上（赤い鉄橋）の所 */
   const ksBl=(B,x,y)=>{const a=(B.a||0)*D2R,ca=Math.cos(a),sa=Math.sin(a),px=x-B.x,py=y-B.y;return [px*ca-py*sa,px*sa+py*ca];};   /* ビル街の四角の中の座標（u：幅の方向、v：奥行きの方向） */
-  const ksInBl=(B,x,y)=>{const [u,v]=ksBl(B,x,y);return (u/(B.w/2))**2+(v/(B.d/2))**2<1;};   /* ビル街は楕円（2026-12-06 州さん：細長い帯は壁に見えた → 駅前・住宅街の塊） */
+  const ksInBl=(B,x,y)=>{const [u,v]=ksBl(B,x,y);return KS_CTX==="dome"?Math.abs(u)<B.w/2&&Math.abs(v)<B.d/2:(u/(B.w/2))**2+(v/(B.d/2))**2<1;};   /* スタジアムの街は四角い街区 */   /* ビル街は楕円（2026-12-06 州さん：細長い帯は壁に見えた → 駅前・住宅街の塊） */
   /* 地面の高さ：山の上なら斜面の高さ（山は7角の円すいなので、面の内側の円で測る＝少し低め。根元は少し埋める） */
   const ksGround=(x,y)=>{let b=0;for(const m of KS_L.mtns){const d=Math.hypot(x-m.x,y-m.y),ri=m.r*Math.cos(Math.PI/7);if(d<ri)b=Math.max(b,m.h*(1-d/ri));}return b;};
   /* 山の表面の本当の高さ（7角の円すいの面。歩く時に使う。2026-12-06 州さん：角の方へ行くと山の中に潜っていた） */
@@ -5547,7 +5551,7 @@ const W3=(()=>{
      KS_L.deco＝量（0なし・1少なめ・2ふつう・3多め）。並びは毎回同じ（配置を変えた所の近くだけ変わる）。飾りなので打球は素通り（当たり判定・名所なし） */
   function ksDecoList(){const L=KS_L,n=L.deco|0;if(!n)return [];const P=[0,0.16,0.3,0.5][n]||0.3,Wd=L.world,out=[],G=48;
     const h2=(i,j,s)=>{let x=(i*73856093)^(j*19349663)^(s*83492791);x=(x^(x>>>13))*1274126177;x^=x>>>16;return ((x>>>0)%100000)/100000;};   /* 場所ごとに決まった乱数 */
-    const free=(x,y,m)=>{if(Math.hypot(x-Wd.x,y-Wd.y)>Wd.r-45-m)return false;if(ksFan(x,y,14+m))return false;const w=ksW(x,y)[1];if(w>KS_FY-6-m&&w<KS_F2+34+m)return false;
+    const free=(x,y,m)=>{if(Math.hypot(x-Wd.x,y-Wd.y)>Wd.r-45-m)return false;if(ksFan(x,y,14+m))return false;if(csHit(x,y,10+m))return false;const w=ksW(x,y)[1];if(w>KS_FY-6-m&&w<KS_F2+34+m)return false;
       const r=ksRail(x,y);if(r&&r.u>-15&&r.u<r.L+15&&r.d<KS_RW+16+m)return false;
       for(const B of L.bldgs){const [u,v]=ksBl(B,x,y);if((u/(B.w/2+14+m))**2+(v/(B.d/2+14+m))**2<1)return false;}
       for(const M of L.mtns)if(Math.hypot(x-M.x,y-M.y)<M.r+8+m)return false;for(const S of L.sugi)if(Math.hypot(x-S.x,y-S.y)<S.h*0.9+12+m)return false;return true;};
@@ -5580,10 +5584,13 @@ const W3=(()=>{
     {const winTex=ctex(128,256,(g,w,h)=>{g.fillStyle="#d4d6da";g.fillRect(0,0,w,h);for(let y=10;y<h;y+=22)for(let x=8;x<w;x+=24){g.fillStyle=((x*7+y*13)%5)?"#8396aa":"#65737f";g.fillRect(x,y,14,12);}},{repeat:true});
       /* 楕円の街：26m ごとの区画に1棟ずつ（ところどころ空き地）。真ん中ほど高く、外ほど低い。並びは毎回同じ */
       const BL=[],Wd=KS_L.world,BX=KSBX[KS_CTX]=new Map();let rs=9137;const rr=()=>{rs=(rs*16807)%2147483647;return rs/2147483647;};
-      for(const B of KS_L.bldgs){const A=B.w/2,Bd=B.d/2,HM=Math.max(6,B.h||36),C=26;
-        for(let u=-A+C/2;u<A;u+=C)for(let v=-Bd+C/2;v<Bd;v+=C){if(BL.length>2400)break;const q=(u/A)**2+(v/Bd)**2;if(q>=1||rr()<0.12+q*0.25)continue;
-          const wdt=11+rr()*10,dep=11+rr()*10,hgt=Math.max(5,HM*Math.pow(1-q,1.2)*(0.5+0.5*rr())+rr()*4);const g=new T3.BoxGeometry(wdt,hgt,dep);const uv=g.attributes.uv;for(let k=0;k<uv.count;k++)uv.setXY(k,uv.getX(k)*wdt/10,uv.getY(k)*hgt/20);
-          const ju=u+(rr()-0.5)*4,jv=v+(rr()-0.5)*4,m=O();
+      const city=KS_CTX==="dome";   /* スタジアムの場外は街：四角い街区を碁盤の目に区切って、向きをそろえて並べる（2026-12-07） */
+      for(const B of KS_L.bldgs){const A=B.w/2,Bd=B.d/2,HM=Math.max(6,B.h||36),C=city?34:26;
+        for(let u=-A+C/2;u<A;u+=C)for(let v=-Bd+C/2;v<Bd;v+=C){if(BL.length>(city?3200:2400))break;const q=city?Math.max(Math.abs(u)/A,Math.abs(v)/Bd):(u/A)**2+(v/Bd)**2;if(q>=1||rr()<(city?0.05:0.12+q*0.25))continue;
+          const wdt=city?20+rr()*6:11+rr()*10,dep=city?20+rr()*6:11+rr()*10;let hgt=Math.max(5,city?HM*(0.45+0.55*(1-q))*(0.75+0.35*rr()):HM*Math.pow(1-q,1.2)*(0.5+0.5*rr())+rr()*4);
+          const ju=city?u:u+(rr()-0.5)*4,jv=city?v:v+(rr()-0.5)*4,m=O();
+          if(city){const [cx,cy]=csAt(B,ju,jv);if(csHit(cx,cy,Math.max(wdt,dep)/2)||ksFan(cx,cy,6))continue;for(const S of KS_L.stations||[])if(Math.hypot(cx-S.x,cy-S.y)<260)hgt*=1.35;}   /* 駅前は高く */
+          const g=new T3.BoxGeometry(wdt,hgt,dep);const uv=g.attributes.uv;for(let k=0;k<uv.count;k++)uv.setXY(k,uv.getX(k)*wdt/10,uv.getY(k)*hgt/20);
           /* 楕円の中の (u,v) → ゲームの座標（ksBl の逆） */
           const ang=(B.a||0)*D2R,cA=Math.cos(ang),sA=Math.sin(ang),X=B.x+ju*cA+jv*sA,Y=B.y-ju*sA+jv*cA;
           if(Math.hypot(X-Wd.x,Y-Wd.y)>Wd.r-12)continue;{const bx={x:X,y:Y,hw:wdt/2,hd:dep/2,c:cA,s:sA},rr0=Math.hypot(wdt,dep)/2+1;for(let gx=Math.floor((X-rr0)/40);gx<=Math.floor((X+rr0)/40);gx++)for(let gy=Math.floor((Y-rr0)/40);gy<=Math.floor((Y+rr0)/40);gy++){const k=gx+","+gy;if(!BX.has(k))BX.set(k,[]);BX.get(k).push(bx);}}   /* 歩く時にぶつかる箱（40m ごとの区画に入れておく） */m.position.set(X,hgt/2,-Y);m.rotation.y=-ang;BL.push([g,m]);}}
@@ -5738,7 +5745,7 @@ const W3=(()=>{
         for(let k=0;k<pa.count;k++){const r=Math.hypot(pa.getX(k),pa.getY(k));t.copy(a).lerp(b,clamp((r-Wd.r+2)/62,0,1));cl.push(t.r,t.g,t.b);}g.setAttribute("color",new T3.Float32BufferAttribute(cl,3));g.rotateX(-Math.PI/2);
         const m=new T3.Mesh(g,new T3.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:3,polygonOffsetUnits:14}));m.position.set(Wd.x,-0.055,-Wd.y);add(m);}
       {const m=new T3.Mesh(new T3.CircleGeometry(16000,72).rotateX(-Math.PI/2),new T3.MeshLambertMaterial({color:SAND,polygonOffset:true,polygonOffsetFactor:4,polygonOffsetUnits:24}));m.position.set(Wd.x,-0.065,-Wd.y);add(m);}
-      ksLand(add);ksDeco(add);
+      ksLand(add);ksDeco(add);ksCity(add);
       const done=new Set();G0.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(m=>{if(done.has(m))return;done.add(m);if(m.color&&!m.map&&!m.vertexColors)m.color.convertSRGBToLinear();if(m.emissive)m.emissive.convertSRGBToLinear();});});}
     finally{ksCtx(sv);}
     G0.userData.domeOut=true;STAD.domeOut=G0;if(STAD.kind!=="kasen")scene.add(G0);return G0;}
@@ -5768,6 +5775,74 @@ const W3=(()=>{
   function grpCrowd(x,y,h,all){const Z=new T3.Matrix4().makeScale(1e-4,1e-4,1e-4);for(const K of CROWDS){let o=K.ims[0];while(o.parent)o=o.parent;if((o!==scene||!K.ims[0].visible)&&!all)continue;let ch=false;
     K.spots.forEach((p,i)=>{const near=!all&&Math.hypot(p.x-x,p.y-y)<1.3&&(p.h==null||Math.abs(p.h-h)<1.5);if(near===K.hid.has(i))return;ch=true;if(near)K.hid.add(i);else K.hid.delete(i);for(const m of K.ims)m.setMatrixAt(i,near?Z:p.M);});
     if(ch)for(const m of K.ims)m.instanceMatrix.needsUpdate=true;}}
+  /* ================= スタジアムの場外：街（2026-12-07 州さん：河川敷とは別の、シティなイメージ。奥に港・ビーチ、しっかりした通り、整った公園、整然と並ぶビル、大きめの駅、遊園地） =================
+     配置（KS_L、スタジアムの方）に足す物：
+       coast：{a,d,type} 海岸線。向き a（度。0＝センターの奥）の方へ、本塁から d m より先が海。type は "port"（岸壁と船）か "beach"（砂浜）
+       roads：[{x0,y0,x1,y1}] 大通り（幅18m）
+       parks：[{x,y,w,d,a}] 整った公園（芝・十字の園路・並木）
+       stations：[{x,y,a}] 駅（140m×36m）
+       amuse：[{x,y,a}] 遊園地（観覧車とジェットコースター。180m×120m）
+     ビル街（bldgs）は、スタジアムの方では楕円の塊ではなく、碁盤の目に区切った四角い街区に並べる（ksLand） */
+  const CS_RW=9,CS_ST=[70,18],CS_AM=[90,60];
+  /* 海か（海岸線より先） */
+  function csSea(x,y,m){const C=KS_L.coast;if(!C)return false;const a=(C.a||0)*D2R;return x*Math.sin(a)+y*Math.cos(a)>C.d-(m||0);}
+  /* 四角の中の座標（u：幅の方向、v：奥行きの方向）。ビル街と同じ向きの決め方 */
+  const csLoc=(o,x,y)=>{const a=(o.a||0)*D2R,ca=Math.cos(a),sa=Math.sin(a),px=x-o.x,py=y-o.y;return [px*ca-py*sa,px*sa+py*ca];};
+  const csAt=(o,u,v)=>{const a=(o.a||0)*D2R,ca=Math.cos(a),sa=Math.sin(a);return [o.x+u*ca+v*sa,o.y-u*sa+v*ca];};
+  const csIn=(o,x,y,hw,hd,m)=>{const [u,v]=csLoc(o,x,y);return Math.abs(u)<hw+m&&Math.abs(v)<hd+m;};
+  /* 大通りからの距離 */
+  function csRoadD(x,y){let b=1e9;for(const R of KS_L.roads||[]){const dx=R.x1-R.x0,dy=R.y1-R.y0,l2=dx*dx+dy*dy||1,t=clamp(((x-R.x0)*dx+(y-R.y0)*dy)/l2,0,1);b=Math.min(b,Math.hypot(R.x0+dx*t-x,R.y0+dy*t-y));}return b;}
+  /* 街の物（海・大通り・公園・駅・遊園地）に重なるか。ビルや緑の飾りを置かない所 */
+  function csHit(x,y,m){if(KS_CTX!=="dome")return false;m=m||0;if(csSea(x,y,30+m))return true;if(csRoadD(x,y)<CS_RW+m)return true;
+    for(const P of KS_L.parks||[])if(csIn(P,x,y,P.w/2,P.d/2,m))return true;for(const S of KS_L.stations||[])if(csIn(S,x,y,CS_ST[0],CS_ST[1],m))return true;for(const A of KS_L.amuse||[])if(csIn(A,x,y,CS_AM[0],CS_AM[1],m))return true;return false;}
+  /* 街を作る（スタジアムの場外。dmBuildOut から） */
+  function ksCity(add){const O=()=>new T3.Object3D(),Wd=KS_L.world,night=true,BX=KSBX.dome;
+    const box=(arr,w,h,d,x,y,z,ry)=>{const o=O();o.position.set(x,y,-z);o.rotation.y=-(ry||0);arr.push([new T3.BoxGeometry(w,h,d),o]);return o;};
+    const lam=(c,e)=>new T3.MeshLambertMaterial(e?{color:c,emissive:e,emissiveIntensity:0.9}:{color:c});
+    const addBox=(x,y,hw,hd,a)=>{const c=Math.cos((a||0)*D2R),s=Math.sin((a||0)*D2R),rr0=Math.hypot(hw,hd)+1;for(let gx=Math.floor((x-rr0)/40);gx<=Math.floor((x+rr0)/40);gx++)for(let gy=Math.floor((y-rr0)/40);gy<=Math.floor((y+rr0)/40);gy++){const k=gx+","+gy;if(!BX.has(k))BX.set(k,[]);BX.get(k).push({x,y,hw,hd,c,s});}};   /* 歩く時にぶつかる箱 */
+    /* 海：海岸線より先を全部（丸の芝・砂漠の上に重ねる）。砂浜か岸壁を海岸線の手前に */
+    const C=KS_L.coast;if(C){const a=(C.a||0)*D2R,nx=Math.sin(a),ny=Math.cos(a),tx=ny,ty=-nx,P=(s,t)=>[nx*s+tx*t,ny*s+ty*t];
+      const quad=(s0,s1,t0,t1,h,mat)=>{const q=[P(s0,t0),P(s1,t0),P(s1,t1),P(s0,t1)],pos=[];for(const k of [0,1,2,0,2,3])pos.push(q[k][0],h,-q[k][1]);const g=new T3.BufferGeometry();g.setAttribute("position",new T3.Float32BufferAttribute(pos,3));g.computeVertexNormals();const m=new T3.Mesh(g,mat);m.material.side=T3.DoubleSide;return add(m);};
+      quad(C.d,C.d+16000,-16000,16000,-0.02,new T3.MeshLambertMaterial({color:0x1f5f8f,emissive:0x0b2a44,emissiveIntensity:0.6,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6}));   /* 水面 */
+      if(C.type==="beach")quad(C.d-38,C.d+2,-Wd.r-200,Wd.r+200,-0.01,new T3.MeshLambertMaterial({color:0xe6d3a0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));   /* 砂浜 */
+      else{quad(C.d-24,C.d+0.5,-Wd.r-200,Wd.r+200,-0.01,new T3.MeshLambertMaterial({color:0x9aa1a8,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));   /* 岸壁 */
+        const PR=[],SH=[],SC=[];for(let t=-Wd.r;t<=Wd.r;t+=150){const c=P(C.d+60,t);if(Math.hypot(c[0]-Wd.x,c[1]-Wd.y)>Wd.r+80)continue;const yaw=Math.atan2(nx,ny);
+          {const o=O();o.position.set(c[0],0.6,-c[1]);o.rotation.y=-yaw;PR.push([new T3.BoxGeometry(26,1.6,120),o]);}   /* 突堤 */
+          if(((t/150)|0)%2===0){const s=P(C.d+70,t+30);const o=O();o.position.set(s[0],3,-s[1]);o.rotation.y=-yaw;SH.push([new T3.BoxGeometry(14,6,80),o]);const o2=O();o2.position.set(s[0],8,-s[1]);o2.rotation.y=-yaw;SC.push([new T3.BoxGeometry(10,4,22),o2]);}}   /* 船（船体と船橋） */
+        if(PR.length)add(bakeMerge(PR,lam(0x8a9097)));if(SH.length){add(bakeMerge(SH,lam(0x2a3442)));add(bakeMerge(SC,lam(0xe8e8e8,0xffe2a8)));}}}
+    /* 大通り：灰色の帯と白い破線、両側に街灯 */
+    {const RD=[],LN=[],LP=[],GL=[];for(const R of KS_L.roads||[]){const dx=R.x1-R.x0,dy=R.y1-R.y0,L=Math.hypot(dx,dy);if(L<5)continue;const ux=dx/L,uy=dy/L,yaw=Math.atan2(ux,uy);
+        const o=O();o.position.set((R.x0+R.x1)/2,0.04,-(R.y0+R.y1)/2);o.rotation.set(-Math.PI/2,0,0);o.rotation.order="YXZ";o.rotation.y=-yaw;RD.push([new T3.PlaneGeometry(CS_RW*2,L),o]);
+        for(let s=6;s<L;s+=14){const q=O();q.position.set(R.x0+ux*s,0.06,-(R.y0+uy*s));q.rotation.set(-Math.PI/2,0,0);q.rotation.order="YXZ";q.rotation.y=-yaw;LN.push([new T3.PlaneGeometry(0.4,6),q]);}
+        for(let s=10;s<L;s+=36)for(const sd of [-1,1]){const px=R.x0+ux*s+uy*sd*(CS_RW+1.5),py=R.y0+uy*s-ux*sd*(CS_RW+1.5);if(csSea(px,py)||ksFan(px,py,2))continue;const p=O();p.position.set(px,4,-py);LP.push([new T3.CylinderGeometry(0.15,0.2,8,5),p]);const l=O();l.position.set(px,8.1,-py);GL.push([new T3.BoxGeometry(0.9,0.35,0.9),l]);}}
+      const pm=(c,f)=>new T3.MeshLambertMaterial({color:c,polygonOffset:true,polygonOffsetFactor:f,polygonOffsetUnits:f*2});
+      if(RD.length)add(bakeMerge(RD,pm(0x4a4f57,-1)));if(LN.length)add(bakeMerge(LN,pm(0xe9e6dc,-2)));if(LP.length){add(bakeMerge(LP,lam(0x50565e)));add(bakeMerge(GL,new T3.MeshBasicMaterial({color:0xffe6a8})));}}
+    /* 公園：明るい芝・十字の園路・ふちの並木 */
+    {const LW=[],PT=[],TK=[],LF=[];for(const P of KS_L.parks||[]){const yaw=(P.a||0)*D2R;const pl=(arr,w,d,h,u,v)=>{const [x,y]=csAt(P,u,v);const o=O();o.position.set(x,h,-y);o.rotation.set(-Math.PI/2,0,0);o.rotation.order="YXZ";o.rotation.y=-yaw;arr.push([new T3.PlaneGeometry(w,d),o]);};
+        pl(LW,P.w,P.d,0.03,0,0);pl(PT,P.w,5,0.05,0,0);pl(PT,5,P.d,0.05,0,0);pl(PT,26,26,0.05,0,0);
+        const tree=(u,v)=>{const [x,y]=csAt(P,u,v);const t=O();t.position.set(x,1.6,-y);TK.push([new T3.CylinderGeometry(0.35,0.5,3.2,5),t]);const l=O();l.position.set(x,5,-y);LF.push([new T3.SphereGeometry(2.6,7,5),l]);};
+        for(let u=-P.w/2+6;u<=P.w/2-6;u+=12){tree(u,-P.d/2+5);tree(u,P.d/2-5);}for(let v=-P.d/2+17;v<=P.d/2-17;v+=12){tree(-P.w/2+5,v);tree(P.w/2-5,v);}}
+      const pm=(c,f)=>new T3.MeshLambertMaterial({color:c,polygonOffset:true,polygonOffsetFactor:f,polygonOffsetUnits:f*2});
+      if(LW.length){add(bakeMerge(LW,pm(0x6fae4a,-1)));add(bakeMerge(PT,pm(0xd8c79c,-2)));add(bakeMerge(TK,lam(0x6b4a32)));add(bakeMerge(LF,lam(0x3f7f3e)));}}
+    /* 駅：横に長い駅舎と、上に高架のホームの屋根。窓は夜に光る */
+    {const B=[],RF=[],WN=[];for(const S of KS_L.stations||[]){const a=(S.a||0)*D2R;box(B,CS_ST[0]*2,10,CS_ST[1]*2,S.x,5,S.y,a);box(RF,CS_ST[0]*2+10,1.2,CS_ST[1]*2-6,S.x,16,S.y,a);
+        for(const sd of [-1,1]){const [x,y]=csAt(S,0,sd*(CS_ST[1]+0.1));box(WN,CS_ST[0]*2-8,3,0.3,x,6.5,y,a);}addBox(S.x,S.y,CS_ST[0],CS_ST[1],S.a);}
+      if(B.length){add(bakeMerge(B,lam(0xc9c4b8)));add(bakeMerge(RF,lam(0x5b6470)));add(bakeMerge(WN,new T3.MeshBasicMaterial({color:0xffe2a0})));}}
+    /* 遊園地：舗装した広場・観覧車（光るゴンドラ）・ジェットコースター */
+    {const PV=[],LG=[],GD=[],TRK=[],PIL=[];let rimG=null;
+      for(const A of KS_L.amuse||[]){const a=(A.a||0)*D2R;{const o=O();o.position.set(A.x,0.04,-A.y);o.rotation.set(-Math.PI/2,0,0);o.rotation.order="YXZ";o.rotation.y=-a;PV.push([new T3.PlaneGeometry(CS_AM[0]*2,CS_AM[1]*2),o]);}
+        /* 観覧車：街区の左側。輪は幅の方向に立てる */
+        const [wx,wy]=csAt(A,-45,0),R=34,H=R+8;{const g=new T3.TorusGeometry(R,0.9,6,48);const o=O();o.position.set(wx,H,-wy);o.rotation.y=-a;LG.push([g,o]);
+          for(let k=0;k<12;k++){const t=k/12*Math.PI*2,sp=O();sp.position.set(wx,H,-wy);sp.rotation.order="YXZ";sp.rotation.y=-a;sp.rotation.z=t;LG.push([new T3.BoxGeometry(0.35,R*2,0.35),sp]);}
+          for(const sd of [-1,1]){const lg=O();lg.position.set(wx,H/2,-wy);lg.rotation.order="YXZ";lg.rotation.y=-a;lg.rotation.z=sd*0.42;lg.translateX(0);LG.push([new T3.BoxGeometry(1.2,H*1.08,1.2),lg]);}
+          for(let k=0;k<16;k++){const t=k/16*Math.PI*2,u=Math.cos(t)*R,v=Math.sin(t)*R;const c=Math.cos(a),s=Math.sin(a);const gx=wx+u*c,gy=wy-u*s;const o2=O();o2.position.set(gx,H+v-2.4,-gy);GD.push([new T3.BoxGeometry(3,3.2,3),o2]);}
+          addBox(wx,wy,8,6,A.a);}
+        /* ジェットコースター：右側に、上り下りのある輪のレール */
+        {const pts=[];const N=40;for(let k=0;k<N;k++){const t=k/N*Math.PI*2,u=30+Math.cos(t)*50,v=Math.sin(t)*42,h=6+14*(0.5+0.5*Math.sin(t*2+0.6))+(k<8?12*(k/8):k<12?12*(1-(k-8)/4):0);const [x,y]=csAt(A,u,v);pts.push(new T3.Vector3(x,h,-y));}
+          const cv=new T3.CatmullRomCurve3(pts,true);const tg=new T3.TubeGeometry(cv,160,0.8,5,true);TRK.push([tg,O()]);
+          for(let k=0;k<N;k+=2){const p=pts[k];const o=O();o.position.set(p.x,p.y/2,p.z);PIL.push([new T3.CylinderGeometry(0.3,0.3,p.y,4),o]);}}}
+      const pm=c=>new T3.MeshLambertMaterial({color:c,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
+      if(PV.length){add(bakeMerge(PV,pm(0xb8a98c)));add(bakeMerge(LG,lam(0xe8e4dc,0x30302a)));add(bakeMerge(GD,new T3.MeshBasicMaterial({color:0xff7ab0})));add(bakeMerge(TRK,lam(0xd8402c,0x401008)));add(bakeMerge(PIL,lam(0x8a8f96)));}}}
   /* ---- めり込み：穴・破片・観客が逃げる・スコアボードが割れる ---- */
   let holeTex=null,scorchTex=null,debris=[],flee=[];const boardHits=[];const holes=new Set();   // boardHits：スコアボードの画面に入ったひび（u,v：画面上の位置）
   // リプレイ中は、この打席でついたヒビ・穴を「当たる瞬間まで」隠す
@@ -7609,7 +7684,7 @@ const W3=(()=>{
   /* 足もとの床：上から下へ光線を当てて、いちばん上の面 */
   function wkFloor(x,y,h){if(STAD.kind==="kasen"){if(ksInField(x,y)||Math.hypot(x-KS_L.world.x,y-KS_L.world.y)>KS_L.world.r-20)return null;const fb=ksFbrH(x,y);if(fb!=null)return {x,y,h:fb,what:"橋"};if(ksRiver(x,y)||ksInBox(x,y,0.5))return null;const q=ray(x,h+1.6,y,x,h-8,y);return q&&q.what==="土手"?q:{x,y,h:ksSurf(x,y),what:"河川敷"};}   /* 河川敷：町の丸の中ならどこでも（川は歩行用の橋で渡る・山は登れる・ビルにはぶつかる 2026-12-06） */   /* 河川敷：グラウンドの中と川の中以外はどこでも歩ける（土手の坂も） */
     if(wkOutside(x,y))return {x,y,h:0,what:"広場"};
-    if(wkOutside(x,y,true)){const Wd=KS_L.world;if(Math.hypot(x-Wd.x,y-Wd.y)<Wd.r-20&&!ksInBox(x,y,0.5))return {x,y,h:ksSurf(x,y),what:"町"};return null;}   /* 広場の先：町の丸の中なら歩ける（山は登れる・ビルにはぶつかる 2026-12-06） */const q=ray(x,h+1.6,y,x,h-8,y);return q&&isStand(q.what)?q:null;}
+    if(wkOutside(x,y,true)){const Wd=KS_L.world;if(Math.hypot(x-Wd.x,y-Wd.y)<Wd.r-20&&!ksInBox(x,y,0.5)&&!csSea(x,y,-1))return {x,y,h:ksSurf(x,y),what:"町"};return null;}   /* 海には入らない */   /* 広場の先：町の丸の中なら歩ける（山は登れる・ビルにはぶつかる 2026-12-06） */const q=ray(x,h+1.6,y,x,h-8,y);return q&&isStand(q.what)?q:null;}
   function wkStart(view){if(!figures.batter)return false;
     if(!WALK.fig){WALK.fig=new Figure({jersey:0x2f6fd6,pants:0x2d3a55,cap:0xf2efe6,sock:0x22262e,under:0x2f6fd6,number:"",numColor:0xffffff});WALK.fig.noGlove=true;}
     WALK.fig.setColors({jersey:(WEAR&&WEAR.uni)||0x2f6fd6,cap:(WEAR&&WEAR.cap)||0xf2efe6,under:(WEAR&&WEAR.uni)||0x2f6fd6},false);   /* グッズを着ていれば、歩く自分もその色 */
@@ -8691,7 +8766,7 @@ function drawChange(){const C=G.chg,W0=WATCH;if(!C||!W0)return;{const h=C.dur*0.
   line(`${W0.inn}回${W0.top?"表":"裏"}`,y,fs,css("--amber"));line(`${W0.teams[W0.top?0:1].name}の攻撃`,y+fs*1.15,Math.round(fs*0.75),css("--chalk"));ctx.restore();}
 function render(dt){
   ctx.clearRect(0,0,W,H);
-  ctx.save();ctx.font=`600 ${Math.round(Math.max(9,U*0.022))}px ${css("--f-body")}`;ctx.textAlign="right";ctx.textBaseline="bottom";ctx.fillStyle="rgba(230,236,248,.32)";ctx.fillText("v278",W-6,H-4);ctx.restore();   /* 版数（スクショでどの版か分かるように） */
+  ctx.save();ctx.font=`600 ${Math.round(Math.max(9,U*0.022))}px ${css("--f-body")}`;ctx.textAlign="right";ctx.textBaseline="bottom";ctx.fillStyle="rgba(230,236,248,.32)";ctx.fillText("v279",W-6,H-4);ctx.restore();   /* 版数（スクショでどの版か分かるように） */
   {const rb=$("replayBar");const want=G.mode!=="replay"||!!G._dbEndRep;   /* ダービーの結果の画面の後ろのリプレーは、操作のボタンを出さない */if(rb.hidden!==want)rb.hidden=want;const sk=$("repSkipBtn");if(sk.hidden!==want)sk.hidden=want;for(const id of ["repPauseBtn","repBackBtn","repShareBtn","repRptBtn"]){const e=$(id);const w2=id==="repRptBtn"?(want||!DB.debug||!(WATCH||rptFbOK())):want;if(e.hidden!==w2){e.hidden=w2;if(!w2&&id!=="repRptBtn"&&id!=="repShareBtn")repPauseMark();}}const bd=$("repBand");if(bd.hidden!==want)bd.hidden=want;const five=!$("repRptBtn").hidden;if(!bd.classList.contains("four"))bd.classList.add("four");if(bd.classList.contains("five")!==five)bd.classList.toggle("five",five);}   /* シェア（準備中）はいつも、報告はデバッグモードの時だけ一番上に */   /* 報告ボタンは、報告を作れる場面だけ */   /* リプレーのスキップは試合前と同じ右下のボタン */
   {const ib=$("introSkipBtn");const iw=!(inGame&&WATCH&&G.mode==="intro"&&G.intro&&G.intro.full);if(ib.hidden!==iw)ib.hidden=iw;}   /* 試合開始前の場面だけ「スキップ」 */
   {const vb=$("viewBar");const want=(W3.walk&&W3.walk.on)||!WATCH||G.mode==="replay"||G.mode==="over"||!inGame||(G.mode==="intro"&&!!G.intro&&!!G.intro.full)||vsMe()||!$("vsPitch").hidden||vsHoldCam();   /* CPU対戦：自分で打つ・投げる時は視点のボタンを出さない（打席の視点・投手の後ろに決まる。球種のボタンと重なる） */   /* 開始前の場面は視点が決まっているので出さない（右下は「スキップ」だけ） */if(vb.hidden!==want)vb.hidden=want;{const wb=$("walkBtn"),wh=!!(WATCH&&WATCH.vs);if(wb.hidden!==wh)wb.hidden=wh;}}   /* CPU対戦では歩かない（2026-12-05 州さん：牽制の時などに「歩く」が出ていた） */
@@ -9132,21 +9207,21 @@ $("weScenes").addEventListener("click",e=>{const b=e.target.closest("button.scRo
    中身は JSON を deflate して base64 にしたもの（圧縮できない端末では、そのまま base64） */
 /* フリーバッティングの報告：打球の数字（速さ・角度・方向・打者）と、崩れた所・壊れたスコアボード。手元で同じ打球を計算し直して調べる（tools/report.js） */
 function rptFbOK(){const R=G.replay,r=R&&R.res;return !WATCH&&!!(r&&r.EV!=null&&r.LA!=null&&r.sp!=null);}
-async function rptFb(){const R=G.replay,r=R.res;const o={v:"v278",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,fb:{EV:r.EV,LA:r.LA,sp:r.sp,bat:r._bat||null,kind:r.kind,label:r.label,dist:r.dist,hitBoard:!!r.hitBoard,pens:(r.pens||[]).map(p=>p.what),hits:(r.hits||[]).map(p=>p.what)},view:R.view,zones:W3.zonesOut?W3.zonesOut():[],sb:W3.sbParts?W3.sbParts():[]};
+async function rptFb(){const R=G.replay,r=R.res;const o={v:"v279",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,fb:{EV:r.EV,LA:r.LA,sp:r.sp,bat:r._bat||null,kind:r.kind,label:r.label,dist:r.dist,hitBoard:!!r.hitBoard,pens:(r.pens||[]).map(p=>p.what),hits:(r.hits||[]).map(p=>p.what)},view:R.view,zones:W3.zonesOut?W3.zonesOut():[],sb:W3.sbParts?W3.sbParts():[]};
   const js=JSON.stringify(o);let code;
   try{const cs=new CompressionStream("deflate-raw");const buf=await new Response(new Blob([js]).stream().pipeThrough(cs)).arrayBuffer();let bin="";const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)bin+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));code="GBR1:"+btoa(bin);}
   catch(e){code="GBR0:"+btoa(unescape(encodeURIComponent(js)));}
-  return `限界突破ベースボール v278 の場面の報告\n場面：フリーバッティング ${r.label||r.kind||""}（飛距離 ${r.dist!=null?r.dist+"m":"-"}・打球角度 ${Math.round(r.LA)}°）\n視点：${R.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
+  return `限界突破ベースボール v279 の場面の報告\n場面：フリーバッティング ${r.label||r.kind||""}（飛距離 ${r.dist!=null?r.dist+"m":"-"}・打球角度 ${Math.round(r.LA)}°）\n視点：${R.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
 async function rptText(){const W=WATCH,R=G.replay;if(!R)return null;if(rptFbOK())return rptFb();if(!W)return null;let s=R.scene||(W.scenes||[]).find(x=>x.r===R.res);
   if(!s&&R.res){const bt=wBt(),b=getB();s={inn:W.inn,top:W.top,score:W.runs.slice(),k:"play",r:R.res,name:b&&b.name,ord:((W.idx[bt]-1)%9)+1,runs:0,pre:{o:W.outs,b:W.bases.map(x=>!!x)}};}   /* プレーの直後のリプレーは、まだ経過の一覧に載っていない（打席の結果を数えるのはリプレーの後）。今の場面から作る */
   if(!s)return null;
   const {ids}=wsIds(W);const th=s.r&&s.r._sc?s.r._sc.thumb:null;if(th)s.r._sc.thumb=null;let sj;try{sj=wscSer(s,ids);}finally{if(th)s.r._sc.thumb=th;}
-  const o={v:"v278",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,view:W.view,spd:W.spd,teams:W.teams,sc:sj,inn:W.inn,top:W.top,runs:W.runs,line:W.line,scenes:(W.scenes||[]).length};
+  const o={v:"v279",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,view:W.view,spd:W.spd,teams:W.teams,sc:sj,inn:W.inn,top:W.top,runs:W.runs,line:W.line,scenes:(W.scenes||[]).length};
   const js=JSON.stringify(o);let code;
   try{const cs=new CompressionStream("deflate-raw");const buf=await new Response(new Blob([js]).stream().pipeThrough(cs)).arrayBuffer();let bin="";const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)bin+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));code="GBR1:"+btoa(bin);}
   catch(e){code="GBR0:"+btoa(unescape(encodeURIComponent(js)));}
   const lab=`${s.inn}回${s.top?"表":"裏"} ${s.name||""} ${scLabel(s)}`;
-  return `限界突破ベースボール v278 の場面の報告\n場面：${lab}\n視点：${W.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
+  return `限界突破ベースボール v279 の場面の報告\n場面：${lab}\n視点：${W.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
 function rptShow(t){const d=document.createElement("div");d.className="rptBox";d.innerHTML=`<div><b>この場面の報告</b><span style="font-size:13px;opacity:.8">自動でコピーできませんでした。下の文字を長押しで全部選んでコピーしてください。</span><textarea readonly></textarea><button type="button" class="primary">閉じる</button></div>`;d.querySelector("textarea").value=t;d.querySelector("button").onclick=()=>d.remove();document.body.appendChild(d);const ta=d.querySelector("textarea");ta.focus();ta.select();}
 $("repRptBtn").addEventListener("click",async()=>{const b=$("repRptBtn");const R=G.replay;const was=R&&R.paused;if(R)R.paused=true;   /* 作っている間は止めておく */
   let t=null;try{t=await rptText();}catch(e){t=null;}if(R&&!was)R.paused=false;if(!t){b.title="報告できませんでした";return;}DBG.lastRpt=t;   /* テスト用に最後の報告を残す */
