@@ -1825,7 +1825,7 @@ table.lgt.lgLd td:last-child{text-align:right;padding-right:12px;}
 /* グッズ（2026-12-06）：売り場と着替え。色の見本を並べる。押す物はポップな角丸、見出しは印刷物の作り */
 .fbFace{position:relative;}
 .wearBtn{position:absolute;left:6px;bottom:6px;font:800 13px var(--f-display);padding:6px 10px 7px;border-radius:12px;min-height:0;}
-.gdDlg{position:absolute;inset:0;z-index:30;background:rgba(6,10,18,.72);display:flex;align-items:flex-end;justify-content:center;padding:max(12px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));}
+.gdDlg{position:fixed;inset:0;z-index:1000;background:rgba(6,10,18,.72);display:flex;align-items:flex-end;justify-content:center;padding:max(12px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));}
 .gdDlg[hidden]{display:none;}
 .gdBox{width:min(520px,100%);max-height:100%;overflow:auto;background:#f4efe2;color:#1a1f2b;border-radius:18px 18px 12px 12px;padding:14px 14px 16px;}
 .gdHd{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
@@ -1839,6 +1839,7 @@ table.lgt.lgLd td:last-child{text-align:right;padding-right:12px;}
 .gdSw{width:34px;height:34px;border-radius:50%;border:2px solid rgba(0,0,0,.18);}
 .gdSw.gold{background:radial-gradient(circle at 35% 30%,#fff3b0,#d4a520 55%,#8a6410)!important;}
 .gdSw.gdNone{background:repeating-linear-gradient(45deg,#e9e3d3 0 4px,#fff 4px 8px);}
+.gdTm{font-size:10.5px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
 .gdNo,.gdHint{font:700 13px var(--f-body);color:#6b6457;}
 .gdHint{margin:14px 2px 0;}
 /* 自動で作る：node tools/make-top-still.js（2026-12-03・97KB）。3Dの準備ができるまでのトップの絵（縦持ち）。手で直さない */
@@ -2185,13 +2186,13 @@ function errRec(kind,msg,stack){try{const m=String(msg||"").slice(0,300),s=Strin
     let mode="";try{mode=typeof G!=="undefined"&&G?String(G.mode):"";}catch(e){}
     const last=ERRLOG[ERRLOG.length-1];
     let save=true;if(last&&last.m===m&&last.s===s){last.n=(last.n||1)+1;last.t2=new Date().toISOString();save=last.n<=3||last.n%60===0;}   /* 同じエラーが続いたら回数だけ数える（毎フレーム出るエラーで埋まらない） */
-    else{ERRLOG.push({t:new Date().toISOString(),v:"v268",k:kind,m,s,mode,n:1});while(ERRLOG.length>ERR_MAX)ERRLOG.shift();}
+    else{ERRLOG.push({t:new Date().toISOString(),v:"v269",k:kind,m,s,mode,n:1});while(ERRLOG.length>ERR_MAX)ERRLOG.shift();}
     if(save){try{localStorage.setItem(ERR_KEY,JSON.stringify(ERRLOG));}catch(e){}   /* 毎フレーム出るエラーで書き込み続けない */
     if(errUi)errUi();}}catch(e){}}
 window.addEventListener("error",e=>{if(e&&e.message)errRec("error",e.message,(e.error&&e.error.stack)||((e.filename||"")+":"+e.lineno+":"+e.colno));});
 window.addEventListener("unhandledrejection",e=>{const r=e&&e.reason;errRec("promise",r&&r.message||String(r),r&&r.stack);});
 {const ce=console.error.bind(console);console.error=(...a)=>{ce(...a);const x=a.find(v=>v&&v.stack);errRec("console",a.map(v=>v&&v.message||String(v)).join(" "),x&&x.stack);};}   /* 受け止めて画面には出さないエラー（3Dの準備に失敗など）も残す */
-function errText(){const h=[`限界突破ベースボール v268 のエラーの記録（${ERRLOG.length}件）`,`コピーした時刻：${new Date().toISOString()}`,`画面：${innerWidth}x${innerHeight}・倍率${devicePixelRatio||1}`,`端末：${navigator.userAgent}`,""];
+function errText(){const h=[`限界突破ベースボール v269 のエラーの記録（${ERRLOG.length}件）`,`コピーした時刻：${new Date().toISOString()}`,`画面：${innerWidth}x${innerHeight}・倍率${devicePixelRatio||1}`,`端末：${navigator.userAgent}`,""];
   ERRLOG.forEach((e,i)=>{h.push(`#${i+1} ${e.t}${e.n>1?`（${e.n}回・最後 ${e.t2}）`:""} ${e.v} ${e.k} 場面:${e.mode||"-"}`,e.m,e.s,"");});return h.join("\n");}
 /* 打球速度の表示用：打球の飛び方はそのまま、数字だけ実際の野球に近づける（250km/h以下は0.78倍、600km/hにかけて1倍へ） */
 const nf=n=>(n==null||n===""||isNaN(+n))?String(n??""):(+n).toLocaleString("ja-JP",{maximumFractionDigits:3});   /* 数字の3桁区切り（1,234） */
@@ -8183,11 +8184,12 @@ const DB_PRIZE=[300,500,800,1500],VS_PRIZE={3:500,6:800,9:1000},VS_LOSE=100,LG_W
 moneyShow();
 /* グッズ（2026-12-06 お金の仕組み）：帽子・ユニフォーム・バットの色を買って、着る。フリーバッティング（ダービーも）の自分と、歩く時の自分の見た目に出る。選手の強さには関係しない。
    買えるのは、観戦中に歩いてコンコースのグッズ売り場の前に立った時だけ。着替えはフリーバッティングの画面の「着替える」からいつでも */
-const GOODS_COL=[["赤",0xc8202a],["青",0x1d4fa8],["緑",0x2f8a3e],["黄",0xf0c419],["黒",0x22262e],["ピンク",0xe86aa0]];
+const GOODS_COL=LG_TEAMS.map(T=>[T.name,T.cap]);   /* 色は6球団のチームの色（2026-12-06 州さん） */
+const GOODS_OLD={"赤":"ロケッツ","青":"ポラリス","緑":"グリフォンズ","黄":"スパークス","黒":"ブレイカーズ","ピンク":"フェニックス"};   /* 前の色の名前で買った物は、近いチームの物に置き換える */
 const GOODS_KIND=[["cap","帽子",800],["uni","ユニフォーム",1500],["bat","バット",1000]];
-const GOODS=[];for(const [k,kn,pr] of GOODS_KIND)for(const [cn,c] of GOODS_COL)GOODS.push({id:k+"-"+cn,kind:k,name:cn+"の"+kn,col:c,price:pr});
+const GOODS=[];for(const [k,kn,pr] of GOODS_KIND)for(const [cn,c] of GOODS_COL)GOODS.push({id:k+"-"+cn,kind:k,team:cn,name:cn+"の"+kn,col:c,price:pr});
 GOODS.push({id:"bat-金",kind:"bat",name:"金のバット",col:0xd4a520,price:10000,gold:1});
-function goodsGet(){const o=moneyLoad();o.goods=o.goods||{own:[],wear:{}};return o;}
+function goodsGet(){const o=moneyLoad();o.goods=o.goods||{own:[],wear:{}};const fix=id=>{const m=/^(cap|uni|bat)-(.+)$/.exec(id||"");return m&&GOODS_OLD[m[2]]?m[1]+"-"+GOODS_OLD[m[2]]:id;};o.goods.own=[...new Set(o.goods.own.map(fix))];for(const k in o.goods.wear)o.goods.wear[k]=fix(o.goods.wear[k]);return o;}
 function goodsWear(){const g=goodsGet().goods,w={};for(const k in g.wear){const it=GOODS.find(x=>x.id===g.wear[k]);if(it)w[k]=it;}return w;}
 /* 着ている物を見た目に反映（フリーバッティングの打者・歩く自分） */
 function goodsApply(){try{const w=goodsWear();if(W3.wear)W3.wear({cap:w.cap&&w.cap.col,uni:w.uni&&w.uni.col,bat:w.bat&&w.bat.col,gold:!!(w.bat&&w.bat.gold)});if(typeof myColors==="function")myColors();}catch(e){}}
@@ -8198,7 +8200,7 @@ function goodsFill(){const o=goodsGet(),G2=o.goods,shop=goodsMode==="shop";$("go
   let h="";for(const [k,kn] of GOODS_KIND){const its=GOODS.filter(x=>x.kind===k&&(shop||G2.own.includes(x.id)));h+=`<div class="gdSec"><h3>${kn}</h3><div class="gdRow">`;
     if(!shop)h+=`<button type="button" class="gdIt${!G2.wear[k]?" on":""}" data-wear="" data-k="${k}"><span class="gdSw gdNone"></span><span>いつもの</span></button>`;
     for(const it of its){const own=G2.own.includes(it.id),on=G2.wear[k]===it.id,hex="#"+it.col.toString(16).padStart(6,"0");
-      h+=`<button type="button" class="gdIt${on?" on":""}" ${own?`data-wear="${it.id}" data-k="${k}"`:`data-buy="${it.id}"`} ${!own&&o.g<it.price?"disabled":""}><span class="gdSw${it.gold?" gold":""}" style="background:${hex}"></span><span>${own?(on?"着ている":"着る"):moneyFmt(it.price)}</span></button>`;}
+      h+=`<button type="button" class="gdIt${on?" on":""}" ${own?`data-wear="${it.id}" data-k="${k}"`:`data-buy="${it.id}"`} ${!own&&o.g<it.price?"disabled":""}><span class="gdSw${it.gold?" gold":""}" style="background:${hex}"></span><span class="gdTm">${it.gold?"金":esc(it.team)}</span><span>${own?(on?"着ている":"着る"):moneyFmt(it.price)}</span></button>`;}
     if(!shop&&!its.length)h+=`<span class="gdNo">まだ持っていません</span>`;h+=`</div></div>`;}
   if(!shop&&!G2.own.length)h+=`<p class="gdHint">グッズは、ペナント観戦で歩いて、コンコースのグッズ売り場で買えます</p>`;
   $("goodsBody").innerHTML=h;}
@@ -8206,6 +8208,7 @@ $("goodsBody").addEventListener("click",e=>{const b=e.target.closest(".gdIt");if
   if(b.dataset.buy){const it=GOODS.find(x=>x.id===b.dataset.buy);if(!it||o.g<it.price)return;o.g-=it.price;o.goods.own.push(it.id);o.goods.wear[it.kind]=it.id;moneySave(o);}   /* 買ったらそのまま着る */
   else if(b.dataset.k){if(b.dataset.wear)o.goods.wear[b.dataset.k]=b.dataset.wear;else delete o.goods.wear[b.dataset.k];moneySave(o);}
   goodsFill();goodsApply();});
+document.body.appendChild($("goodsDlg"));   /* 歩く時の操作の面（#walkUI）より上に出す（下に隠れて押せなかった 2026-12-06） */
 $("goodsClose").addEventListener("click",goodsClose);
 $("btnWear").addEventListener("click",()=>goodsOpen("wear"));
 /* 記録の画面の「売店」の欄（2026-12-06）：所持金・これまで稼いだ合計・食べた物（品名×回数）・持っているグッズ */
@@ -8567,7 +8570,7 @@ function drawChange(){const C=G.chg,W0=WATCH;if(!C||!W0)return;{const h=C.dur*0.
   line(`${W0.inn}回${W0.top?"表":"裏"}`,y,fs,css("--amber"));line(`${W0.teams[W0.top?0:1].name}の攻撃`,y+fs*1.15,Math.round(fs*0.75),css("--chalk"));ctx.restore();}
 function render(dt){
   ctx.clearRect(0,0,W,H);
-  ctx.save();ctx.font=`600 ${Math.round(Math.max(9,U*0.022))}px ${css("--f-body")}`;ctx.textAlign="right";ctx.textBaseline="bottom";ctx.fillStyle="rgba(230,236,248,.32)";ctx.fillText("v268",W-6,H-4);ctx.restore();   /* 版数（スクショでどの版か分かるように） */
+  ctx.save();ctx.font=`600 ${Math.round(Math.max(9,U*0.022))}px ${css("--f-body")}`;ctx.textAlign="right";ctx.textBaseline="bottom";ctx.fillStyle="rgba(230,236,248,.32)";ctx.fillText("v269",W-6,H-4);ctx.restore();   /* 版数（スクショでどの版か分かるように） */
   {const rb=$("replayBar");const want=G.mode!=="replay"||!!G._dbEndRep;   /* ダービーの結果の画面の後ろのリプレーは、操作のボタンを出さない */if(rb.hidden!==want)rb.hidden=want;const sk=$("repSkipBtn");if(sk.hidden!==want)sk.hidden=want;for(const id of ["repPauseBtn","repBackBtn","repShareBtn","repRptBtn"]){const e=$(id);const w2=id==="repRptBtn"?(want||!DB.debug||!(WATCH||rptFbOK())):want;if(e.hidden!==w2){e.hidden=w2;if(!w2&&id!=="repRptBtn"&&id!=="repShareBtn")repPauseMark();}}const bd=$("repBand");if(bd.hidden!==want)bd.hidden=want;const five=!$("repRptBtn").hidden;if(!bd.classList.contains("four"))bd.classList.add("four");if(bd.classList.contains("five")!==five)bd.classList.toggle("five",five);}   /* シェア（準備中）はいつも、報告はデバッグモードの時だけ一番上に */   /* 報告ボタンは、報告を作れる場面だけ */   /* リプレーのスキップは試合前と同じ右下のボタン */
   {const ib=$("introSkipBtn");const iw=!(inGame&&WATCH&&G.mode==="intro"&&G.intro&&G.intro.full);if(ib.hidden!==iw)ib.hidden=iw;}   /* 試合開始前の場面だけ「スキップ」 */
   {const vb=$("viewBar");const want=(W3.walk&&W3.walk.on)||!WATCH||G.mode==="replay"||G.mode==="over"||!inGame||(G.mode==="intro"&&!!G.intro&&!!G.intro.full)||vsMe()||!$("vsPitch").hidden||vsHoldCam();   /* CPU対戦：自分で打つ・投げる時は視点のボタンを出さない（打席の視点・投手の後ろに決まる。球種のボタンと重なる） */   /* 開始前の場面は視点が決まっているので出さない（右下は「スキップ」だけ） */if(vb.hidden!==want)vb.hidden=want;{const wb=$("walkBtn"),wh=!!(WATCH&&WATCH.vs);if(wb.hidden!==wh)wb.hidden=wh;}}   /* CPU対戦では歩かない（2026-12-05 州さん：牽制の時などに「歩く」が出ていた） */
@@ -9006,21 +9009,21 @@ $("weScenes").addEventListener("click",e=>{const b=e.target.closest("button.scRo
    中身は JSON を deflate して base64 にしたもの（圧縮できない端末では、そのまま base64） */
 /* フリーバッティングの報告：打球の数字（速さ・角度・方向・打者）と、崩れた所・壊れたスコアボード。手元で同じ打球を計算し直して調べる（tools/report.js） */
 function rptFbOK(){const R=G.replay,r=R&&R.res;return !WATCH&&!!(r&&r.EV!=null&&r.LA!=null&&r.sp!=null);}
-async function rptFb(){const R=G.replay,r=R.res;const o={v:"v268",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,fb:{EV:r.EV,LA:r.LA,sp:r.sp,bat:r._bat||null,kind:r.kind,label:r.label,dist:r.dist,hitBoard:!!r.hitBoard,pens:(r.pens||[]).map(p=>p.what),hits:(r.hits||[]).map(p=>p.what)},view:R.view,zones:W3.zonesOut?W3.zonesOut():[],sb:W3.sbParts?W3.sbParts():[]};
+async function rptFb(){const R=G.replay,r=R.res;const o={v:"v269",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,fb:{EV:r.EV,LA:r.LA,sp:r.sp,bat:r._bat||null,kind:r.kind,label:r.label,dist:r.dist,hitBoard:!!r.hitBoard,pens:(r.pens||[]).map(p=>p.what),hits:(r.hits||[]).map(p=>p.what)},view:R.view,zones:W3.zonesOut?W3.zonesOut():[],sb:W3.sbParts?W3.sbParts():[]};
   const js=JSON.stringify(o);let code;
   try{const cs=new CompressionStream("deflate-raw");const buf=await new Response(new Blob([js]).stream().pipeThrough(cs)).arrayBuffer();let bin="";const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)bin+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));code="GBR1:"+btoa(bin);}
   catch(e){code="GBR0:"+btoa(unescape(encodeURIComponent(js)));}
-  return `限界突破ベースボール v268 の場面の報告\n場面：フリーバッティング ${r.label||r.kind||""}（飛距離 ${r.dist!=null?r.dist+"m":"-"}・打球角度 ${Math.round(r.LA)}°）\n視点：${R.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
+  return `限界突破ベースボール v269 の場面の報告\n場面：フリーバッティング ${r.label||r.kind||""}（飛距離 ${r.dist!=null?r.dist+"m":"-"}・打球角度 ${Math.round(r.LA)}°）\n視点：${R.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
 async function rptText(){const W=WATCH,R=G.replay;if(!R)return null;if(rptFbOK())return rptFb();if(!W)return null;let s=R.scene||(W.scenes||[]).find(x=>x.r===R.res);
   if(!s&&R.res){const bt=wBt(),b=getB();s={inn:W.inn,top:W.top,score:W.runs.slice(),k:"play",r:R.res,name:b&&b.name,ord:((W.idx[bt]-1)%9)+1,runs:0,pre:{o:W.outs,b:W.bases.map(x=>!!x)}};}   /* プレーの直後のリプレーは、まだ経過の一覧に載っていない（打席の結果を数えるのはリプレーの後）。今の場面から作る */
   if(!s)return null;
   const {ids}=wsIds(W);const th=s.r&&s.r._sc?s.r._sc.thumb:null;if(th)s.r._sc.thumb=null;let sj;try{sj=wscSer(s,ids);}finally{if(th)s.r._sc.thumb=th;}
-  const o={v:"v268",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,view:W.view,spd:W.spd,teams:W.teams,sc:sj,inn:W.inn,top:W.top,runs:W.runs,line:W.line,scenes:(W.scenes||[]).length};
+  const o={v:"v269",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,view:W.view,spd:W.spd,teams:W.teams,sc:sj,inn:W.inn,top:W.top,runs:W.runs,line:W.line,scenes:(W.scenes||[]).length};
   const js=JSON.stringify(o);let code;
   try{const cs=new CompressionStream("deflate-raw");const buf=await new Response(new Blob([js]).stream().pipeThrough(cs)).arrayBuffer();let bin="";const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)bin+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));code="GBR1:"+btoa(bin);}
   catch(e){code="GBR0:"+btoa(unescape(encodeURIComponent(js)));}
   const lab=`${s.inn}回${s.top?"表":"裏"} ${s.name||""} ${scLabel(s)}`;
-  return `限界突破ベースボール v268 の場面の報告\n場面：${lab}\n視点：${W.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
+  return `限界突破ベースボール v269 の場面の報告\n場面：${lab}\n視点：${W.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
 function rptShow(t){const d=document.createElement("div");d.className="rptBox";d.innerHTML=`<div><b>この場面の報告</b><span style="font-size:13px;opacity:.8">自動でコピーできませんでした。下の文字を長押しで全部選んでコピーしてください。</span><textarea readonly></textarea><button type="button" class="primary">閉じる</button></div>`;d.querySelector("textarea").value=t;d.querySelector("button").onclick=()=>d.remove();document.body.appendChild(d);const ta=d.querySelector("textarea");ta.focus();ta.select();}
 $("repRptBtn").addEventListener("click",async()=>{const b=$("repRptBtn");const R=G.replay;const was=R&&R.paused;if(R)R.paused=true;   /* 作っている間は止めておく */
   let t=null;try{t=await rptText();}catch(e){t=null;}if(R&&!was)R.paused=false;if(!t){b.title="報告できませんでした";return;}DBG.lastRpt=t;   /* テスト用に最後の報告を残す */
