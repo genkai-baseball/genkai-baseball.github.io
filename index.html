@@ -2291,13 +2291,13 @@ function errRec(kind,msg,stack){try{const m=String(msg||"").slice(0,300),s=Strin
     let mode="";try{mode=typeof G!=="undefined"&&G?String(G.mode):"";}catch(e){}
     const last=ERRLOG[ERRLOG.length-1];
     let save=true;if(last&&last.m===m&&last.s===s){last.n=(last.n||1)+1;last.t2=new Date().toISOString();save=last.n<=3||last.n%60===0;}   /* 同じエラーが続いたら回数だけ数える（毎フレーム出るエラーで埋まらない） */
-    else{ERRLOG.push({t:new Date().toISOString(),v:"v285",k:kind,m,s,mode,n:1});while(ERRLOG.length>ERR_MAX)ERRLOG.shift();}
+    else{ERRLOG.push({t:new Date().toISOString(),v:"v286",k:kind,m,s,mode,n:1});while(ERRLOG.length>ERR_MAX)ERRLOG.shift();}
     if(save){try{localStorage.setItem(ERR_KEY,JSON.stringify(ERRLOG));}catch(e){}   /* 毎フレーム出るエラーで書き込み続けない */
     if(errUi)errUi();}}catch(e){}}
 window.addEventListener("error",e=>{if(e&&e.message)errRec("error",e.message,(e.error&&e.error.stack)||((e.filename||"")+":"+e.lineno+":"+e.colno));});
 window.addEventListener("unhandledrejection",e=>{const r=e&&e.reason;errRec("promise",r&&r.message||String(r),r&&r.stack);});
 {const ce=console.error.bind(console);console.error=(...a)=>{ce(...a);const x=a.find(v=>v&&v.stack);errRec("console",a.map(v=>v&&v.message||String(v)).join(" "),x&&x.stack);};}   /* 受け止めて画面には出さないエラー（3Dの準備に失敗など）も残す */
-function errText(){const h=[`限界突破ベースボール v285 のエラーの記録（${ERRLOG.length}件）`,`コピーした時刻：${new Date().toISOString()}`,`画面：${innerWidth}x${innerHeight}・倍率${devicePixelRatio||1}`,`端末：${navigator.userAgent}`,""];
+function errText(){const h=[`限界突破ベースボール v286 のエラーの記録（${ERRLOG.length}件）`,`コピーした時刻：${new Date().toISOString()}`,`画面：${innerWidth}x${innerHeight}・倍率${devicePixelRatio||1}`,`端末：${navigator.userAgent}`,""];
   ERRLOG.forEach((e,i)=>{h.push(`#${i+1} ${e.t}${e.n>1?`（${e.n}回・最後 ${e.t2}）`:""} ${e.v} ${e.k} 場面:${e.mode||"-"}`,e.m,e.s,"");});return h.join("\n");}
 /* 打球速度の表示用：打球の飛び方はそのまま、数字だけ実際の野球に近づける（250km/h以下は0.78倍、600km/hにかけて1倍へ） */
 const nf=n=>(n==null||n===""||isNaN(+n))?String(n??""):(+n).toLocaleString("ja-JP",{maximumFractionDigits:3});   /* 数字の3桁区切り（1,234） */
@@ -2733,7 +2733,7 @@ function resolveHit(EV,LA,sp,bat,async){
     if(!out.rest)out.rest={t,x:X,y:Y,h:Hh};
     if(out.bannerT==null)out.bannerT=out.rest.t;
     out.gone=gone!=null;
-    out.kind="HR";out.label="ホームラン";out.land=null;out.T=t;out.dur=out.bannerT+2.4;if(W3.ksMark)W3.ksMark(out);out._landT=null;out.dur=Math.max(out.dur,hrLandT(out)+2.6);   /* 落ちて止まるまで見せる（長く飛ぶ打球は早送りになる：再生の速さは dur から） */   /* 河川敷の名所（越えた・当てた。当てたらそこで止める） */out.pending=false;out._job=null;
+    out.kind="HR";out.label="ホームラン";out.land=null;out.T=t;out.dur=out.bannerT+2.4;if(W3.ksMark)W3.ksMark(out);out._landT=null;   /* 河川敷の名所（越えた・当てた。当てたらそこで止める） */out.pending=false;out._job=null;
     })();
     out.kind="HR";
     if(async){out.pending=true;out._job=job;return out;}
@@ -3222,8 +3222,8 @@ function applyContact(){
 }
 /* ホームランの打球が落ちて止まった時刻（海に落ちた・めり込んだ・当たって止まった時はその時刻。それ以外は最初に地面に落ちた時） */
 function hrLandT(r){if(r._landT!=null)return r._landT;let t=null;if(r.splash)t=r.splash.t;else if(r.embed||r.hits&&r.hits.length&&r.rest&&r.rest.h>1)t=r.rest.t;else{let up=false;for(const q of r.path||[]){if(q.h>3)up=true;else if(up&&q.h<=0.5){t=q.t;break;}}}if(t==null)t=r.rest?r.rest.t:r.T||0;return r._landT=t;}
-/* ホームランの字幕：飛距離は落ちてから（2026-12-07 州さん：打った瞬間に飛距離が分かるのはおかしい。打球速度は打った瞬間に分かる） */
-function hrSub(r){const landed=G.field&&G.field.t>=hrLandT(r);return `${r.embed?r.embed.what+"にめり込み ・ ":""}${landed?distText(r)+" ・ ":""}打球速度 ${dispEV((G.swing&&G.swing.ev)||r.EV)}km/h`;}
+/* ホームランの字幕：飛距離も見出しと同時に出す（2026-12-08 州さん：落ちるまで待つのは間延びしたので元に戻す） */
+function hrSub(r){return `${r.embed?r.embed.what+"にめり込み ・ ":""}${distText(r)} ・ 打球速度 ${dispEV((G.swing&&G.swing.ev)||r.EV)}km/h`;}
 function hrBanner(){
   const r=G.swing.result,s=G.stats;s.pa++,bumpTot(["pa"]);s.ab++;s.h++;s.hr++;sfx("cheer");W3.party(true,WATCH?wBt():null);if(WATCH){cmEv("hr",{r});WATCH.last={r};}achHit(r);if(DERBY)derbyPitch(true,r);
   G.banner={text:"ホームラン！",kind:"HR",sub:hrSub(r),t:0};W3.scoreboard();if(typeof myHrFx==="function")myHrFx();
@@ -3288,7 +3288,7 @@ function startReplay(){const r=G.field.res;G.umpK=null;   /* 三振のコール�
   /* 際どいだけで出したリプレイ（点・エラー・ホームランではない）は、1回流したら自動で次へ */
   if(WATCH)G.replay.auto=!(r.kind==="HR"||(r.kind==="hit"&&r.bases===4)||r._runsN>0||(r.err&&!r.err.silent)||(r.kind==="pickoff"&&!(r.po&&r.po.close)));
   if(WATCH)cmRepStart(r);}
-function endReplay(){if(G.mode!=="replay"||G._dbEndRep)return;   /* ダービーの結果の画面の後ろで流すリプレーは、結果の画面のボタンで止める */setTimeout(spdLabel,0);if(G.replay&&G.replay.hist){$("replayBar").hidden=true;endScene();return;}   /* 経過から見返していた時は、試合の状態を戻して一覧へ */$("replayBar").hidden=true;if(G._repSw){G.swing=null;G._repSw=false;}G.field.t=G.replay.landT+1.2;G.replay=null;G.mode="result";G.timer=0;spdLabel();}   /* 打球に寄った場面は挟まずに次へ */
+function endReplay(){if(G.mode!=="replay"||G._dbEndRep)return;{const r=G.replay&&G.replay.res;if(r&&r.kind==="HR"&&r._gain&&!r._gainSeen&&!WATCH)G.gainToast={r,t:0};}   /* お金の内訳を見ないうちにリプレーを飛ばした：次の画面で2秒ほど出す */   /* ダービーの結果の画面の後ろで流すリプレーは、結果の画面のボタンで止める */setTimeout(spdLabel,0);if(G.replay&&G.replay.hist){$("replayBar").hidden=true;endScene();return;}   /* 経過から見返していた時は、試合の状態を戻して一覧へ */$("replayBar").hidden=true;if(G._repSw){G.swing=null;G._repSw=false;}G.field.t=G.replay.landT+1.2;G.replay=null;G.mode="result";G.timer=0;spdLabel();}   /* 打球に寄った場面は挟まずに次へ */
 $("repSkipBtn").addEventListener("click",()=>{if(G.replay)endReplay();});
 /* リプレーの一時停止と2秒戻し（投球の部分へも戻れる） */
 function repPauseMark(){const b=$("repPauseBtn"),on=!!(G.replay&&G.replay.paused);b.setAttribute("aria-pressed",String(on));const t=on?"再生":"一時停止";b.setAttribute("aria-label",t);b.title=t;}
@@ -3329,7 +3329,7 @@ function update(dt){if(WATCH&&WATCH.vs)vsSwingVis();
       if(r.kind==="pickoff"){if(G.field.t>=r.decT&&!r._done){r._done=true;endPickoff(r);}break;}
       if(r.pending){const lt=r.path[r.path.length-1].t;G.field.t=Math.min(G.field.t,lt-0.02);break;}   // 計算が追いつくまで待つ
       if(WATCH&&!r._cmDv){const m=r.mover,td=m&&m.dive&&m.air?m.tc:m&&m.rec?m.rec.t:null;if(td!=null&&G.field.t>=td-0.4){r._cmDv=true;cmEv("dive",{r});}}   /* 飛び込んだ瞬間に実況が叫ぶ（捕れたかどうかは結果で） */
-      if(r.kind==="HR"){if(!G.banner&&G.field.t>=r.bannerT)hrBanner();if(G.banner){G.banner.t+=dt;if(G.banner.kind==="HR"&&!G.banner._d&&G.field.t>=hrLandT(r)){G.banner.sub=hrSub(r);G.banner._d=true;}}if(G.field.t>=r.bannerT+1.6&&G.field.t>=Math.min(hrLandT(r)+2.4,r.bannerT+30)&&(DERBY||isWalkoff(r)||G.field.t>=hrHomeT(r))){if(DERBY){r._replayed=true;G.mode="result";G.timer=0.2;break;}   /* ホームランダービーはリプレーを挟まず次の球へ（記録から見返せる） */if(WATCH&&isWalkoff(r)){r._wo={hr:true};r._replayed=true;G.mode="result";G.timer=0;break;}r._replayed=true;if(WATCH&&repMode()===0){G.mode="result";G.timer=0.8;break;}startReplay();break;}   /* 印を付けないと、スキップした後にもう一度リプレーが始まっていた */   /* サヨナラホームランはリプレーに移らず、そのまま祝福へ（リプレーは試合終了の画面の経過から） */if(false){G.mode="result";G.timer=0.5;}}
+      if(r.kind==="HR"){if(!G.banner&&G.field.t>=r.bannerT)hrBanner();if(G.banner)G.banner.t+=dt;if(G.field.t>=r.bannerT+1.6&&(DERBY||isWalkoff(r)||G.field.t>=hrHomeT(r))){if(DERBY){r._replayed=true;G.mode="result";G.timer=0.2;break;}   /* ホームランダービーはリプレーを挟まず次の球へ（記録から見返せる） */if(WATCH&&isWalkoff(r)){r._wo={hr:true};r._replayed=true;G.mode="result";G.timer=0;break;}r._replayed=true;if(WATCH&&repMode()===0){G.mode="result";G.timer=0.8;break;}startReplay();break;}   /* 印を付けないと、スキップした後にもう一度リプレーが始まっていた */   /* サヨナラホームランはリプレーに移らず、そのまま祝福へ（リプレーは試合終了の画面の経過から） */if(false){G.mode="result";G.timer=0.5;}}
       else{if(WATCH)rpCall(r);
         if(r.kind==="out"&&r.tagOut&&r._hitSaid==null&&G.field.t>=r.tagOut.t){r._hitSaid=G.field.t;say("ヒット",css("--chalk"),0.9);}   /* ヒットの後に打者走者が刺された：刺した瞬間にまず「ヒット」、続けてアウトの中身（ヒットはヒットなので） */
         const cT=r.kind==="out"&&r._play&&!r._stub&&r._play.callT!=null?r._play.callT+0.15:0;   /* アウトの表示は、画面の上でアウトが決まってから（送球がグローブに入る前に出さない） */
@@ -8119,7 +8119,7 @@ const W3=(()=>{
       keys.forEach(k=>{if(M[k]){M[k].color.setHex(H[k]);M[k].color.convertSRGBToLinear();}});if(batMesh){batMesh.material.color.setHex(0xffc93c);batMesh.material.color.convertSRGBToLinear();}
       const fb=figures.batter;if(fb.bolt)fb.bolt.visible=true;/* 金の稲妻（顔は元のまま） */
       heroLights(true);}
-    {const F=G.field,r=F&&F.res;if(WATCH&&!WALK.on&&G.mode==="field"&&r&&r.kind==="HR"&&r.bannerT!=null&&r._play&&figures.batter&&figures.batter.root){const w=smooth(clamp((F.t-r.bannerT-2)/(1.2*Math.max(1,F.rate||1)),0,1));   /* 切り替えは画面の時間で1.2秒（早送りでも急に振らない） */
+    {const F=G.field,r=F&&F.res;if(WATCH&&!WALK.on&&G.mode==="field"&&r&&r.kind==="HR"&&r.bannerT!=null&&r._play&&figures.batter&&figures.batter.root){const w=smooth(clamp((F.t-r.bannerT-2)/(2.0*Math.max(1,F.rate||1)),0,1));   /* 切り替えは画面の時間で2秒（早送りでも急に振らない。1.2秒だと1コマ5°振れた 2026-12-08） */
       if(w>0){const p=figures.batter.root.position,c=V(0,0,19.4),d=c.clone().sub(p);d.y=0;if(d.lengthSq()<1e-4)d.set(0,0,1);d.normalize();const cp=c.clone().addScaledVector(d,7).add(V(0,9,0)),cl=p.clone().add(V(0,1.2,0));
         const q0=camera.quaternion.clone(),p0=camera.position.clone();camera.position.copy(cp);camera.lookAt(cl);const q1=camera.quaternion.clone();camera.position.copy(p0.lerp(cp,w));camera.quaternion.copy(q0.slerp(q1,w));}}}   /* 観戦のホームラン：見出しの後は、ダイヤモンドの真ん中の上から一周する打者を追う（2026-12-03 州さん：一周させたい） */
     if(STAD.kind==="kasen"&&scene.fog){scene.fog.near=Math.max(scene.fog.near,350);scene.fog.far=Math.max(scene.fog.far,1500);}   /* 河川敷は見通しよく（川と向こう岸が霞んでいた） */
@@ -8989,20 +8989,23 @@ function drawBanner(){
 /* 名所（2026-12-05）：打球が名所を越えた・当てた時に、画面の上の方に大きく（初めての名所は「初！」）。打球の時刻に合わせて2秒ほど */
 function drawMarks(){const F=G.field,r=F&&F.res;if(!r||(!r.marks&&!r.sugiNear&&!r._gain&&r.kind!=="HR")||r.pending)return;if(!r._mkNew){const S=markLoad();r._mkNew=(r.marks||[]).filter(m=>!S[m.id+":"+m.k]).map(m=>m.id+":"+m.k);}
   const t=F.t;let row=0,lastT=null;for(const m of (r.marks||[])){const u=t-m.t;if(u<0||u>2.4)continue;const a=Math.min(1,u/0.15)*(u>2.0?1-(u-2.0)/0.4:1),sc=u<0.2?0.7+1.5*u:1,isNew=r._mkNew.includes(m.id+":"+m.k);
-    ctx.save();ctx.globalAlpha=a;ctx.translate(W/2,H*0.41+row*H*0.075);ctx.scale(sc,sc);ctx.textAlign="center";ctx.textBaseline="middle";const fs=Math.round(Math.min(W*0.11,H*0.06));
-    ctx.font=`900 ${fs}px ${css("--f-display")}`;ctx.lineWidth=fs*0.18;ctx.strokeStyle="rgba(10,15,24,.9)";const tx=m.name+"！";ctx.strokeText(tx,0,0);ctx.fillStyle=m.k==="hit"?"#ffd23c":"#ffffff";ctx.fillText(tx,0,0);
+    ctx.save();ctx.globalAlpha=a;ctx.translate(W/2,H*0.41+row*H*0.075);ctx.scale(sc,sc);ctx.textAlign="center";ctx.textBaseline="middle";const tx=m.name+"！";let fs=Math.round(Math.min(W*0.11,H*0.06));ctx.font=`900 ${fs}px ${css("--f-display")}`;{const w=ctx.measureText(tx).width*1.04+fs*0.36,mx=W*0.92;if(w>mx)fs=Math.floor(fs*mx/w);}   /* 長い名所（スプラッシュヒット！など）は画面の幅に収まるよう縮める（2026-12-08 州さん：見切れていた） */
+    ctx.font=`900 ${fs}px ${css("--f-display")}`;ctx.lineWidth=fs*0.18;ctx.strokeStyle="rgba(10,15,24,.9)";ctx.strokeText(tx,0,0);ctx.fillStyle=m.k==="hit"?"#ffd23c":"#ffffff";ctx.fillText(tx,0,0);
     if(isNew){ctx.font=`900 ${Math.round(fs*0.55)}px ${css("--f-display")}`;const w2=ctx.measureText(tx).width;ctx.font=`900 ${fs}px ${css("--f-display")}`;const w1=ctx.measureText(tx).width;ctx.font=`900 ${Math.round(fs*0.5)}px ${css("--f-display")}`;ctx.lineWidth=fs*0.12;ctx.strokeText("初！",-w1/2-fs*0.2,-fs*0.55);ctx.fillStyle="#ff5a4e";ctx.fillText("初！",-w1/2-fs*0.2,-fs*0.55);}
     ctx.restore();row++;lastT=m.t;}
   /* 一本杉のニアミス：名所の下に小さく「一本杉まであと X.XXm」（名所が無ければ、いちばん近づいた時に1行だけ） */
   const N=r.sugiNear;if(N){const t0=lastT!=null?lastT:N.t,u=t-t0;if(u>=0&&u<=2.4){const a=Math.min(1,u/0.15)*(u>2.0?1-(u-2.0)/0.4:1),fs=Math.round(Math.min(W*0.11,H*0.06)*0.5);
     ctx.save();ctx.globalAlpha=a;ctx.translate(W/2,H*0.41+Math.max(0,row-1)*H*0.075+(row?H*0.05:0));ctx.textAlign="center";ctx.textBaseline="middle";ctx.font=`900 ${fs}px ${css("--f-display")}`;ctx.lineWidth=fs*0.22;ctx.strokeStyle="rgba(10,15,24,.9)";
     const tx="（一本杉まであと "+N.gap.toFixed(2)+"m）";ctx.strokeText(tx,0,0);ctx.fillStyle="#bfe8b0";ctx.fillText(tx,0,0);ctx.restore();}}
-  /* 稼いだお金：ボールが落ちて止まってから、内訳を行ごとに（2026-12-07 州さん：アトムだと一瞬で出て消えて見えない・何で入ったか分からない） */
-  if(r.kind==="HR"){const t0=hrLandT(r),u=t-t0;if(u>=0&&r._gain==null&&G.mode!=="replay"){moneyEarnHit(r);try{moneyShow();}catch(e){}}
-    if(r._gain&&u>=0&&u<=3.4){const a=Math.min(1,u/0.15)*(u>3.0?1-(u-3.0)/0.4:1),fs=Math.round(Math.min(W*0.11,H*0.06)*0.42),P=r._gainParts||[{t:"",g:r._gain}],L=P.map(q=>[(q.first?"初！ ":"")+q.t,"+"+moneyFmt(q.g),q.first]);if(P.length>1)L.push(["合計","+"+moneyFmt(r._gain),false,true]);
-      ctx.save();ctx.globalAlpha=a;ctx.font=`900 ${fs}px ${css("--f-display")}`;const lw=Math.max(...L.map(l=>ctx.measureText(l[0]).width)),rw=Math.max(...L.map(l=>ctx.measureText(l[1]).width)),bw=lw+rw+fs*2.2,lh=fs*1.45,bh=lh*L.length+fs*0.6,x=(W-bw)/2,y=H*0.41+row*H*0.075+(N?H*0.04:0)+fs*0.2;
-      ctx.fillStyle="rgba(10,15,24,.72)";ctx.fillRect(x,y,bw,bh);ctx.textBaseline="middle";L.forEach((l,k)=>{const yy=y+fs*0.3+lh*(k+0.5);if(l[3]){ctx.fillStyle="rgba(255,210,60,.35)";ctx.fillRect(x+fs*0.5,yy-lh/2,bw-fs,1);}
-        ctx.textAlign="left";ctx.fillStyle=l[2]?"#ff8a7e":l[3]?"#ffffff":"#e8edf5";ctx.fillText(l[0],x+fs*0.7,yy);ctx.textAlign="right";ctx.fillStyle="#ffd23c";ctx.fillText(l[1],x+bw-fs*0.7,yy);});ctx.restore();}}}
+  /* 稼いだお金の内訳（2026-12-08 州さん：リプレーの最後に出す）：リプレーでボールが落ちた所（間に合わなければリプレーの終わり）から。お金そのものは打った時に入る（addRecord） */
+  if(r.kind==="HR"&&G.mode==="replay"&&r._gain&&G.replay){const t0=Math.min(hrLandT(r),Math.max(r.bannerT||0,(G.replay.landT||1e9)-0.3)),u=t-t0;if(u>=0){r._gainSeen=true;drawGainBox(r,Math.min(1,u/0.15)*(u>3.0?1-Math.min(1,(u-3.0)/0.4):1),H*0.41+row*H*0.075+(N?H*0.04:0));}}}
+/* お金の内訳の箱（行ごとに「飛距離 1,105m ＋110G」「名所 ＋100G」、2行以上なら合計） */
+function drawGainBox(r,a,y0){if(!(a>0))return;const fs=Math.round(Math.min(W*0.11,H*0.06)*0.42),P=r._gainParts||[{t:"",g:r._gain}],L=P.map(q=>[(q.first?"初！ ":"")+q.t,"+"+moneyFmt(q.g),q.first]);if(P.length>1)L.push(["合計","+"+moneyFmt(r._gain),false,true]);
+  ctx.save();ctx.globalAlpha=a;ctx.font=`900 ${fs}px ${css("--f-display")}`;const lw=Math.max(...L.map(l=>ctx.measureText(l[0]).width)),rw=Math.max(...L.map(l=>ctx.measureText(l[1]).width)),bw=lw+rw+fs*2.2,lh=fs*1.45,bh=lh*L.length+fs*0.6,x=(W-bw)/2,y=y0+fs*0.2;
+  ctx.fillStyle="rgba(10,15,24,.72)";ctx.fillRect(x,y,bw,bh);ctx.textBaseline="middle";L.forEach((l,k)=>{const yy=y+fs*0.3+lh*(k+0.5);if(l[3]){ctx.fillStyle="rgba(255,210,60,.35)";ctx.fillRect(x+fs*0.5,yy-lh/2,bw-fs,1);}
+    ctx.textAlign="left";ctx.fillStyle=l[2]?"#ff8a7e":l[3]?"#ffffff":"#e8edf5";ctx.fillText(l[0],x+fs*0.7,yy);ctx.textAlign="right";ctx.fillStyle="#ffd23c";ctx.fillText(l[1],x+bw-fs*0.7,yy);});ctx.restore();}
+/* リプレーを飛ばした時の内訳：次の画面で2秒ほど */
+function drawGainToast(dt){const T=G.gainToast;if(!T)return;T.t+=dt;if(T.t>2.4||!T.r){G.gainToast=null;return;}T.r._gainSeen=true;drawGainBox(T.r,Math.min(1,T.t/0.15)*(T.t>2.0?1-(T.t-2.0)/0.4:1),H*0.30);}
 function drawTelop(dt){const T=G.telop;G.telRect=null;if(!T)return;T.t+=dt;if(T.t>T.dur){G.telop=null;return;}
   /* 見た目は「1点」などの見出しと同じ：表示用フォント＋紺の縁取り、出た瞬間に少し弾む。下地は半透明の紺、チームの色は細い帯だけ */
   const a=clamp(Math.min(T.t/0.2,(T.dur-T.t)/0.4),0,1),sc=1+Math.max(0,0.25-T.t)*1.2,fs=Math.round(clamp(U*0.075,18,40));
@@ -9051,7 +9054,7 @@ function drawChange(){const C=G.chg,W0=WATCH;if(!C||!W0)return;{const h=C.dur*0.
   line(`${W0.inn}回${W0.top?"表":"裏"}`,y,fs,css("--amber"));line(`${W0.teams[W0.top?0:1].name}の攻撃`,y+fs*1.15,Math.round(fs*0.75),css("--chalk"));ctx.restore();}
 function render(dt){
   ctx.clearRect(0,0,W,H);
-  ctx.save();ctx.font=`600 ${Math.round(Math.max(9,U*0.022))}px ${css("--f-body")}`;ctx.textAlign="right";ctx.textBaseline="bottom";ctx.fillStyle="rgba(230,236,248,.32)";ctx.fillText("v285",W-6,H-4);ctx.restore();   /* 版数（スクショでどの版か分かるように） */
+  ctx.save();ctx.font=`600 ${Math.round(Math.max(9,U*0.022))}px ${css("--f-body")}`;ctx.textAlign="right";ctx.textBaseline="bottom";ctx.fillStyle="rgba(230,236,248,.32)";ctx.fillText("v286",W-6,H-4);ctx.restore();   /* 版数（スクショでどの版か分かるように） */
   {const rb=$("replayBar");const want=G.mode!=="replay"||!!G._dbEndRep;   /* ダービーの結果の画面の後ろのリプレーは、操作のボタンを出さない */if(rb.hidden!==want)rb.hidden=want;const sk=$("repSkipBtn");if(sk.hidden!==want)sk.hidden=want;for(const id of ["repPauseBtn","repBackBtn","repShareBtn","repRptBtn"]){const e=$(id);const w2=id==="repRptBtn"?(want||!DB.debug||!(WATCH||rptFbOK())):want;if(e.hidden!==w2){e.hidden=w2;if(!w2&&id!=="repRptBtn"&&id!=="repShareBtn")repPauseMark();}}const bd=$("repBand");if(bd.hidden!==want)bd.hidden=want;const five=!$("repRptBtn").hidden;if(!bd.classList.contains("four"))bd.classList.add("four");if(bd.classList.contains("five")!==five)bd.classList.toggle("five",five);}   /* シェア（準備中）はいつも、報告はデバッグモードの時だけ一番上に */   /* 報告ボタンは、報告を作れる場面だけ */   /* リプレーのスキップは試合前と同じ右下のボタン */
   {const ib=$("introSkipBtn");const iw=!(inGame&&WATCH&&G.mode==="intro"&&G.intro&&G.intro.full);if(ib.hidden!==iw)ib.hidden=iw;}   /* 試合開始前の場面だけ「スキップ」 */
   {const vb=$("viewBar");const want=(W3.walk&&W3.walk.on)||!WATCH||G.mode==="replay"||G.mode==="over"||!inGame||(G.mode==="intro"&&!!G.intro&&!!G.intro.full)||vsMe()||!$("vsPitch").hidden||vsHoldCam();   /* CPU対戦：自分で打つ・投げる時は視点のボタンを出さない（打席の視点・投手の後ろに決まる。球種のボタンと重なる） */   /* 開始前の場面は視点が決まっているので出さない（右下は「スキップ」だけ） */if(vb.hidden!==want)vb.hidden=want;{const wb=$("walkBtn"),wh=!!(WATCH&&WATCH.vs);if(wb.hidden!==wh)wb.hidden=wh;}}   /* CPU対戦では歩かない（2026-12-05 州さん：牽制の時などに「歩く」が出ていた） */
@@ -9072,6 +9075,7 @@ function render(dt){
   if(W3.VP&&W3.VP.h<H-2){const v=W3.VP;ctx.fillStyle="#0e1729";ctx.fillRect(0,0,W,v.y);ctx.fillRect(0,v.y+v.h,W,H-v.y-v.h);
     ctx.fillStyle=css("--amber");ctx.fillRect(0,v.y-2,W,2);ctx.fillRect(0,v.y+v.h,W,2);}
   else drawVignette();
+  if(G.mode!=="replay")drawGainToast(dt);
   if(G.mode==="replay"){if(!G._dbEndRep)drawReplayInfo();drawMarks();drawCm(dt);drawAchToast(dt);return;}
   if(fieldView){drawPlayInfo();drawMarks();drawBanner();if(DERBY)drawDerbyStreak();drawMsg();drawTelop(dt);drawCm(dt);drawAchToast(dt);return;}
   if(G.mode==="over"){drawHUD();drawBanner();drawCm(dt);drawAchToast(dt);return;}
@@ -9492,21 +9496,21 @@ $("weScenes").addEventListener("click",e=>{const b=e.target.closest("button.scRo
    中身は JSON を deflate して base64 にしたもの（圧縮できない端末では、そのまま base64） */
 /* フリーバッティングの報告：打球の数字（速さ・角度・方向・打者）と、崩れた所・壊れたスコアボード。手元で同じ打球を計算し直して調べる（tools/report.js） */
 function rptFbOK(){const R=G.replay,r=R&&R.res;return !WATCH&&!!(r&&r.EV!=null&&r.LA!=null&&r.sp!=null);}
-async function rptFb(){const R=G.replay,r=R.res;const o={v:"v285",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,fb:{EV:r.EV,LA:r.LA,sp:r.sp,bat:r._bat||null,kind:r.kind,label:r.label,dist:r.dist,hitBoard:!!r.hitBoard,pens:(r.pens||[]).map(p=>p.what),hits:(r.hits||[]).map(p=>p.what)},view:R.view,zones:W3.zonesOut?W3.zonesOut():[],sb:W3.sbParts?W3.sbParts():[]};
+async function rptFb(){const R=G.replay,r=R.res;const o={v:"v286",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,fb:{EV:r.EV,LA:r.LA,sp:r.sp,bat:r._bat||null,kind:r.kind,label:r.label,dist:r.dist,hitBoard:!!r.hitBoard,pens:(r.pens||[]).map(p=>p.what),hits:(r.hits||[]).map(p=>p.what)},view:R.view,zones:W3.zonesOut?W3.zonesOut():[],sb:W3.sbParts?W3.sbParts():[]};
   const js=JSON.stringify(o);let code;
   try{const cs=new CompressionStream("deflate-raw");const buf=await new Response(new Blob([js]).stream().pipeThrough(cs)).arrayBuffer();let bin="";const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)bin+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));code="GBR1:"+btoa(bin);}
   catch(e){code="GBR0:"+btoa(unescape(encodeURIComponent(js)));}
-  return `限界突破ベースボール v285 の場面の報告\n場面：フリーバッティング ${r.label||r.kind||""}（飛距離 ${r.dist!=null?r.dist+"m":"-"}・打球角度 ${Math.round(r.LA)}°）\n視点：${R.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
+  return `限界突破ベースボール v286 の場面の報告\n場面：フリーバッティング ${r.label||r.kind||""}（飛距離 ${r.dist!=null?r.dist+"m":"-"}・打球角度 ${Math.round(r.LA)}°）\n視点：${R.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
 async function rptText(){const W=WATCH,R=G.replay;if(!R)return null;if(rptFbOK())return rptFb();if(!W)return null;let s=R.scene||(W.scenes||[]).find(x=>x.r===R.res);
   if(!s&&R.res){const bt=wBt(),b=getB();s={inn:W.inn,top:W.top,score:W.runs.slice(),k:"play",r:R.res,name:b&&b.name,ord:((W.idx[bt]-1)%9)+1,runs:0,pre:{o:W.outs,b:W.bases.map(x=>!!x)}};}   /* プレーの直後のリプレーは、まだ経過の一覧に載っていない（打席の結果を数えるのはリプレーの後）。今の場面から作る */
   if(!s)return null;
   const {ids}=wsIds(W);const th=s.r&&s.r._sc?s.r._sc.thumb:null;if(th)s.r._sc.thumb=null;let sj;try{sj=wscSer(s,ids);}finally{if(th)s.r._sc.thumb=th;}
-  const o={v:"v285",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,view:W.view,spd:W.spd,teams:W.teams,sc:sj,inn:W.inn,top:W.top,runs:W.runs,line:W.line,scenes:(W.scenes||[]).length};
+  const o={v:"v286",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,view:W.view,spd:W.spd,teams:W.teams,sc:sj,inn:W.inn,top:W.top,runs:W.runs,line:W.line,scenes:(W.scenes||[]).length};
   const js=JSON.stringify(o);let code;
   try{const cs=new CompressionStream("deflate-raw");const buf=await new Response(new Blob([js]).stream().pipeThrough(cs)).arrayBuffer();let bin="";const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)bin+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));code="GBR1:"+btoa(bin);}
   catch(e){code="GBR0:"+btoa(unescape(encodeURIComponent(js)));}
   const lab=`${s.inn}回${s.top?"表":"裏"} ${s.name||""} ${scLabel(s)}`;
-  return `限界突破ベースボール v285 の場面の報告\n場面：${lab}\n視点：${W.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
+  return `限界突破ベースボール v286 の場面の報告\n場面：${lab}\n視点：${W.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
 function rptShow(t){const d=document.createElement("div");d.className="rptBox";d.innerHTML=`<div><b>この場面の報告</b><span style="font-size:13px;opacity:.8">自動でコピーできませんでした。下の文字を長押しで全部選んでコピーしてください。</span><textarea readonly></textarea><button type="button" class="primary">閉じる</button></div>`;d.querySelector("textarea").value=t;d.querySelector("button").onclick=()=>d.remove();document.body.appendChild(d);const ta=d.querySelector("textarea");ta.focus();ta.select();}
 $("repRptBtn").addEventListener("click",async()=>{const b=$("repRptBtn");const R=G.replay;const was=R&&R.paused;if(R)R.paused=true;   /* 作っている間は止めておく */
   let t=null;try{t=await rptText();}catch(e){t=null;}if(R&&!was)R.paused=false;if(!t){b.title="報告できませんでした";return;}DBG.lastRpt=t;   /* テスト用に最後の報告を残す */
