@@ -1,5 +1,5 @@
 /* 限界突破ベースボールの PWA（2026-12-01）：開いた時はまず新しい版を取りに行き、電波がない時だけ前に読んだ版で動く */
-const CACHE="genkai-v290";
+const CACHE="genkai-v291";
 self.addEventListener("install",e=>{self.skipWaiting();});
 self.addEventListener("activate",e=>{e.waitUntil(self.clients.claim());});
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;
