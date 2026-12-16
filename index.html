@@ -2397,19 +2397,19 @@ const BOLT='<svg class="bolt" viewBox="0 0 24 24" role="img" aria-label="限界�
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 /* ---- エラーの記録：遊んでいる端末で起きたエラーを、直近50件までブラウザに残す（設定の「エラーの記録をコピー」で貼ってもらう） ---- */
 const ERR_KEY="genkai-errlog",ERR_MAX=50;
-const ERRLOG=(()=>{try{const a=JSON.parse(localStorage.getItem(ERR_KEY)||"[]");if(!Array.isArray(a))return [];const b=a.filter(e=>e&&e.v==="v305");if(b.length!==a.length)localStorage.setItem(ERR_KEY,JSON.stringify(b));return b;}catch(e){return [];}})();   /* 前の版のエラーは、新しい版を開いた時に消す（2026-12-08 州さん：「消す」ボタンをなくした代わり） */
+const ERRLOG=(()=>{try{const a=JSON.parse(localStorage.getItem(ERR_KEY)||"[]");if(!Array.isArray(a))return [];const b=a.filter(e=>e&&e.v==="v306");if(b.length!==a.length)localStorage.setItem(ERR_KEY,JSON.stringify(b));return b;}catch(e){return [];}})();   /* 前の版のエラーは、新しい版を開いた時に消す（2026-12-08 州さん：「消す」ボタンをなくした代わり） */
 let errUi=null;   /* 設定画面の表示を直す関数（画面ができてから入れる） */
 function errRec(kind,msg,stack){try{const m=String(msg||"").slice(0,300),s=String(stack||"").split("\n").slice(0,8).join("\n").slice(0,1200);
     let mode="";try{mode=typeof G!=="undefined"&&G?String(G.mode):"";}catch(e){}
     const last=ERRLOG[ERRLOG.length-1];
     let save=true;if(last&&last.m===m&&last.s===s){last.n=(last.n||1)+1;last.t2=new Date().toISOString();save=last.n<=3||last.n%60===0;}   /* 同じエラーが続いたら回数だけ数える（毎フレーム出るエラーで埋まらない） */
-    else{ERRLOG.push({t:new Date().toISOString(),v:"v305",k:kind,m,s,mode,n:1});while(ERRLOG.length>ERR_MAX)ERRLOG.shift();}
+    else{ERRLOG.push({t:new Date().toISOString(),v:"v306",k:kind,m,s,mode,n:1});while(ERRLOG.length>ERR_MAX)ERRLOG.shift();}
     if(save){try{localStorage.setItem(ERR_KEY,JSON.stringify(ERRLOG));}catch(e){}   /* 毎フレーム出るエラーで書き込み続けない */
     if(errUi)errUi();}}catch(e){}}
 window.addEventListener("error",e=>{if(e&&e.message)errRec("error",e.message,(e.error&&e.error.stack)||((e.filename||"")+":"+e.lineno+":"+e.colno));});
 window.addEventListener("unhandledrejection",e=>{const r=e&&e.reason;errRec("promise",r&&r.message||String(r),r&&r.stack);});
 {const ce=console.error.bind(console);console.error=(...a)=>{ce(...a);const x=a.find(v=>v&&v.stack);errRec("console",a.map(v=>v&&v.message||String(v)).join(" "),x&&x.stack);};}   /* 受け止めて画面には出さないエラー（3Dの準備に失敗など）も残す */
-function errText(){const h=[`限界突破ベースボール v305 のエラーの記録（${ERRLOG.length}件）`,`コピーした時刻：${new Date().toISOString()}`,`画面：${innerWidth}x${innerHeight}・倍率${devicePixelRatio||1}`,`端末：${navigator.userAgent}`,""];
+function errText(){const h=[`限界突破ベースボール v306 のエラーの記録（${ERRLOG.length}件）`,`コピーした時刻：${new Date().toISOString()}`,`画面：${innerWidth}x${innerHeight}・倍率${devicePixelRatio||1}`,`端末：${navigator.userAgent}`,""];
   ERRLOG.forEach((e,i)=>{h.push(`#${i+1} ${e.t}${e.n>1?`（${e.n}回・最後 ${e.t2}）`:""} ${e.v} ${e.k} 場面:${e.mode||"-"}`,e.m,e.s,"");});return h.join("\n");}
 /* 打球速度の表示用：打球の飛び方はそのまま、数字だけ実際の野球に近づける（250km/h以下は0.78倍、600km/hにかけて1倍へ） */
 const nf=n=>(n==null||n===""||isNaN(+n))?String(n??""):(+n).toLocaleString("ja-JP",{maximumFractionDigits:3});   /* 数字の3桁区切り（1,234） */
@@ -3582,13 +3582,13 @@ function vsSync(){const W=WATCH;if(!W||!W.vs)return;const me=vsMe();if(W.vs.hitV
   if(me){if(W.view!=="bat"){W.vs.view=W.view;W.view="bat";markWatchView();}W.spd=1;}else if(W.vs.view&&W.view==="bat"){W.view=W.vs.view;W.vs.view=null;markWatchView();}
   $("swingZone").hidden=!me;$("modeBtn").hidden=!me;$("spdBtn").hidden=me;if(!vsPitchMe())vsPitchShow(false);if(me&&typeof updMode==="function")updMode();spdLabel&&spdLabel();}
 function wVenue(L,gi){if(!WATCH||!W3.stad)return;const k=lgVenue(L,L.day,gi);WATCH.venue=lgVenueName(k);W3.stad(k);}
-function startWatch(o={}){G.replay=null;G.vsPick=null;   /* 前の試合のリプレイの状態を持ち込まない（2026-12-03 州さん：CPU対戦で球種を選ぶ画面が出ず、何も操作できなくなった） */if(o.lg){const S=wsFor(o.lg.gi);if(S){resumeWatch(S);return;}}if(!o.vs)wsClear();G._endFrz=null;G.walk=null;G.chg=null;G.intro=null;if(W3.repairAll)W3.repairAll();   /* 観戦は毎試合、直した球場で始める（フリーバッティングで壊したスタンドが残っていた） */
+function startWatch(o={}){G.replay=null;G.vsPick=null;   /* 前の試合のリプレイの状態を持ち込まない（2026-12-03 州さん：CPU対戦で球種を選ぶ画面が出ず、何も操作できなくなった） */if(o.lg){const S=wsFor(o.lg.gi);if(S){resumeWatch(S);return;}}if(o.vsResume){resumeWatch(o.vsResume);return;}if(!o.vs)wsClear();else vsClearSave();G._endFrz=null;G.walk=null;G.chg=null;G.intro=null;if(W3.repairAll)W3.repairAll();   /* 観戦は毎試合、直した球場で始める（フリーバッティングで壊したスタンドが残っていた） */
   const used=new Set();const L=o.lg?lgGet():null;   /* ペナントレースの試合は、リーグのチームで（ビジターが先攻） */
   const LV=o.vs?(o.vs.L||lgGet()||lgNew(1)):null;   /* CPU対戦：ペナントの6球団（リーグがまだなければ、その場で作った1年目の顔ぶれ。保存はしない） */
   WATCH={lg:o.lg||null,vs:o.vs?{me:o.vs.me,inn:o.vs.inn,diff:o.vs.diff??0,autoB:false,autoP:false,view:null,a:o.vs.a,h:o.vs.h}:null,teams:L?[lgTeamFor(L,o.lg.a,true),lgTeamFor(L,o.lg.h,false)]:LV?vsTeams(LV,o.vs):[makeTeam(0,used),makeTeam(1,used)],inn:1,top:true,outs:0,bases:[null,null,null],line:[[],[]],runs:[0,0],hits:[0,0],errs:[0,0],idx:[0,0],over:false,spd:1,last:null,view:DB.watchView||"bat"};markWatchView();
   WATCH.line[0][0]=0;G.outs=0;G.runners=[];G.stats={pa:0,ab:0,h:0,hr:0,k:0,bb:0};G.hint=false;G.strong=false;
   W3.setTeams&&W3.setTeams(WATCH.teams[0],WATCH.teams[1]);W3.crowdTeams&&W3.crowdTeams(WATCH.teams[0],WATCH.teams[1]);
-  if(o.lg&&L)wVenue(L,o.lg.gi);else if(o.venue&&W3.stad){WATCH.venue=lgVenueName(o.venue);W3.stad(o.venue);}   /* CPU対戦：選んだ球場（球場名・実況も。河川敷でも「ゲンカイスタジアムから」と言っていた） */   /* ペナントの試合は、その試合の会場で（lgVenue） */
+  if(o.lg&&L)wVenue(L,o.lg.gi);else if(o.venue&&W3.stad){WATCH.venue=lgVenueName(o.venue);WATCH.venueK=o.venue;W3.stad(o.venue);}   /* CPU対戦：選んだ球場（球場名・実況も。河川敷でも「ゲンカイスタジアムから」と言っていた） */   /* ペナントの試合は、その試合の会場で（lgVenue） */
   $("spdBtn").hidden=false;$("spdBtn").textContent="×1";$("swingZone").hidden=true;$("modeBtn").hidden=true;
   G.intro=introMake();cmEv("start");newAtBat();enterWatch();if(W3.warm)W3.warm();if(W3.render){const mr=Math.random;let sd=7;Math.random=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};try{W3.render(0);}catch(e){}finally{Math.random=mr;}}}   /* 準備の1回の描画は、試合の乱数を使わない（使うと、最初の試合だけ流れが変わっていた） */   /* 本番と同じ描き方で1回（選手の名前・背番号・チームの色の絵をここで GPU に送る。空撮の最初のコマが0.13秒止まっていた） */   /* 試合開始：まず球場を見回しながら挨拶。終わってからプレイボール（update の intro） */
 /* 観戦の画面へ切り替える：今の画面（リーグなど）を出したまま、裏で最初の1コマを先に描き（チーム名の絵などをGPUへ送るのもここで済む）、
@@ -3602,7 +3602,13 @@ function enterWatch(){const from=SCREENS.map(id=>$(id)).find(e=>!e.hidden);const
 /* ---------- 観戦の途中保存：打席が終わるごとに試合の状態を保存し、途中で退出しても次に同じ試合を開くと続きから ---------- */
 const WS_KEY="genkai-watchsave";
 function wsIds(W){const ids=new Map(),canon=new Set();W.teams.forEach((T,ti)=>{T.bat.forEach((b,i)=>ids.set(b,"t"+ti+"b"+i));canon.add(T.bat);if(T.staff){T.staff.forEach((q,i)=>ids.set(q,"t"+ti+"s"+i));canon.add(T.staff);}else ids.set(T.p,"t"+ti+"s0");});return {ids,canon};}
-function wsSave(){const W=WATCH;if(!W||W.over||W.vs)return;try{const {ids,canon}=wsIds(W);
+/* CPU対戦も途中から（2026-12-17 州さん：「やめる」で試合が消えていた）。ペナントとは別の場所に保存する（見返しの場面は保存しない） */
+const VSG_KEY="genkai-vssave";
+function vsSaveW(){const W=WATCH;if(!W||W.over||!W.vs)return;try{const {ids,canon}=wsIds(W);const cm=W.cm?{...W.cm,q:[],cur:null,prev:null,log:[],rep:null,repLog:[]}:null;const o={...W,cm,scenes:undefined,last:null};
+  localStorage.setItem(VSG_KEY,JSON.stringify({v:1,at:Date.now(),w:o},function(k,v){if(v&&typeof v==="object"&&ids.has(v)&&!canon.has(this))return {$p:ids.get(v)};return v;}));}catch(e){}}
+function vsRead(){try{const t=localStorage.getItem(VSG_KEY);if(!t)return null;const S=JSON.parse(t);if(!S||S.v!==1||!S.w||!S.w.teams||!S.w.vs)return null;return S;}catch(e){return null;}}
+function vsClearSave(){try{localStorage.removeItem(VSG_KEY);}catch(e){}}
+function wsSave(){const W=WATCH;if(!W||W.over)return;if(W.vs){vsSaveW();return;}try{const {ids,canon}=wsIds(W);
     const cm=W.cm?{...W.cm,q:[],cur:null,prev:null,log:[],rep:null,repLog:[]}:null;   /* リプレイ中の実況（打球の中身を持っていて循環する）は保存しない */const o={...W,cm,scenes:undefined,last:null};
     const L=W.lg?lgGet():null;const key=W.lg&&L?{season:L.season,day:L.day,gi:W.lg.gi}:null;
     const txt=JSON.stringify({v:1,at:Date.now(),key,w:o},function(k,v){if(v&&typeof v==="object"&&ids.has(v)&&!canon.has(this))return {$p:ids.get(v)};return v;});
@@ -3645,6 +3651,7 @@ function resumeWatch(S){G.replay=null;G.vsPick=null;G._endFrz=null;G.walk=null;G
   G.outs=W.outs;G.runners=[1,2,3].filter(n=>W.bases[n-1]);G.stats={pa:0,ab:0,h:0,hr:0,k:0,bb:0};G.hint=false;G.strong=false;
   W3.setTeams&&W3.setTeams(W.teams[0],W.teams[1]);W3.crowdTeams&&W3.crowdTeams(W.teams[0],W.teams[1]);
   if(W.lg){const L=lgGet();if(L)wVenue(L,W.lg.gi);}   /* 途中から再開した試合も同じ会場で */
+  else if(W.vs&&W.venueK&&W3.stad)W3.stad(W.venueK);   /* CPU対戦も同じ球場で */
   $("spdBtn").hidden=false;$("spdBtn").textContent="×1";$("swingZone").hidden=true;$("modeBtn").hidden=true;
   say("試合再開",css("--chalk"),1.8,`${W.inn}回${W.top?"表":"裏"}　${W.teams[0].name} ${W.runs[0]} - ${W.runs[1]} ${W.teams[1].name}`);
   newAtBat();enterWatch();}
@@ -3964,7 +3971,7 @@ function watchAdvance(){
     G.chg={t:0,dur:6,oldFld:1-bt,newFld:bt,teams:[W.teams[wBt()],W.teams[1-wBt()]]};   /* 攻守交代の場面：守っていた9人がベンチへ戻り、次に守るチームが出ていく（途中でユニフォームを入れ替える） */
     say("チェンジ",css("--chalk"),1.6,`${W.inn}回${W.top?"表":"裏"} ${W.teams[wBt()].name}の攻撃`);}
   G.outs=W.outs;G.runners=[1,2,3].filter(n=>W.bases[n-1]);}
-function endWatch(how){const W=WATCH;W.over=true;wsClear();W.how=how;G.outs=0;G.runners=[];pitchDecisions();
+function endWatch(how){const W=WATCH;W.over=true;if(W.vs)vsClearSave();else wsClear();   /* CPU対戦が終わっても、ペナントの途中の試合は消さない */W.how=how;G.outs=0;G.runners=[];pitchDecisions();
   /* お金（2026-12-06）：CPU対戦は勝てば回の数で・負けても参加賞。ペナントは最後まで観たら、贔屓が勝てば上乗せ */
   try{let g=0,why="";if(W.vs){const me=W.vs.me,win=W.runs[me]>W.runs[1-me];g=win?(VS_PRIZE[W.vs.inn]||800):VS_LOSE;why=win?"勝利":"参加賞";}
     else{g=LG_WATCH;why="観戦";if(W.lg){const L=lgGet(),gm=L&&L.sched[L.day]&&L.sched[L.day][W.lg.gi];if(L&&gm&&L.fav!=null&&((gm.a===L.fav&&W.runs[0]>W.runs[1])||(gm.h===L.fav&&W.runs[1]>W.runs[0]))){g+=LG_FAVWIN;why="観戦・応援チームの勝ち";}}}
@@ -4020,8 +4027,8 @@ function autoNextGame(){const L=lgGet();const g0=WATCH&&WATCH.lg;const fol=g0?g0
   if(!g0){startWatch();return;}
   const day=L&&L.sched[L.day];if(!day){inGame=false;lgShow();return;}
   let gi=day.findIndex(g=>!g.done&&(g.a===fol||g.h===fol));if(gi<0)gi=day.findIndex(g=>!g.done);if(gi<0){inGame=false;lgShow();return;}
-  lgWatch(gi);}
-function autoNextStart(w){const el=$("weAuto");el.hidden=true;if(!DB.nextAuto)return;let left=AUTO_NEXT_S*1000,last=performance.now();   /* 時計で数える（描画が重い時に setTimeout が遅れても10秒で進む） */
+  lgWatch(gi,true);}
+function autoNextStart(w){const el=$("weAuto");el.hidden=true;if(!DB.nextAuto||(w&&w.vs))return;   /* CPU対戦では、設定がオンでも次の試合へは進まない（2026-12-17） */let left=AUTO_NEXT_S*1000,last=performance.now();   /* 時計で数える（描画が重い時に setTimeout が遅れても10秒で進む） */
   const tick=()=>{const now=performance.now(),dt=now-last;last=now;if(WATCH!==w){el.hidden=true;return;}
     if(!$("scrWatchEnd").hidden){left-=dt;el.hidden=false;el.textContent=`${Math.max(0,Math.ceil(left/1000))}秒後に次の試合へ`;if(left<=0){el.hidden=true;autoNextGame();return;}}setTimeout(tick,250);};
   el.hidden=false;el.textContent=`${AUTO_NEXT_S}秒後に次の試合へ`;setTimeout(tick,250);}
@@ -4197,7 +4204,8 @@ function lgVenue(L,day,gi){const g=L&&L.sched&&L.sched[day];if(!g)return "dome";
   if(my){const fi=g.findIndex(x=>x.h===L.fav);if(fi>=0){if(gi===fi)return "my";const rest=[...Array(n).keys()].filter(i=>i!==fi),k=rest.indexOf(gi);return (k+day)%2?"kasen":"dome";}const V=["dome","kasen","my"];return V[(gi+day)%3];}
   return gi===day%n?"kasen":"dome";}
 function lgVenueName(k){if(k==="kasen")return "河川敷球場";if(k==="my"){const o=typeof myGet==="function"&&myGet();return (o&&o.name)||"マイ球場";}return PG_STAD;}
-function lgWatch(gi){if(!MENU3D)return;const L=lgGet();if(!L)return;const gm=L.sched[L.day][gi];if(!gm||gm.done)return;audioInit();startWatch({lg:{gi,a:gm.a,h:gm.h}});}
+function lgWatch(gi,noAsk){if(!MENU3D)return;const L=lgGet();if(!L)return;const gm=L.sched[L.day][gi];if(!gm||gm.done)return;audioInit();const go=()=>startWatch({lg:{gi,a:gm.a,h:gm.h}});const S=wsFor(gi);   /* 途中まで観た試合は、続きから・はじめからを選ぶ（2026-12-17 州さん） */
+  if(S&&!noAsk&&typeof resumeAsk==="function"){const W=S.w;resumeAsk("途中まで観た試合です",`${W.inn}回${W.top?"表":"裏"}まで　${W.teams[0].name} ${W.runs[0]} - ${W.runs[1]} ${W.teams[1].name}`,go,()=>{wsClear();go();});return;}go();}
 /* 観た試合が終わった時：その試合の成績を足して、その日の残りを結果だけで進め、保存 */
 function lgRecordWatched(W){const L=lgGet();if(!L||!W.lg||W.lg.done)return;W.lg.done=true;const gm=L.sched[L.day][W.lg.gi];if(!gm||gm.done)return;
   const o={ra:W.runs[0],rh:W.runs[1],bat:W.teams.map(T=>T.bat.map(b=>[b.id,{ab:b.g.ab,h:b.g.h,hr:b.g.hr,rbi:b.g.rbi||0,bb:b.g.bb||0,k:b.g.k||0,sb:b.g.sb||0}])),
@@ -9263,7 +9271,13 @@ function fillVs(){vsTeamBtns($("vsMine"),"me");vsTeamBtns($("vsOpp"),"op");
   document.querySelectorAll("#vsSide button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.v===VS.side)));
   document.querySelectorAll("#vsInn button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.v===VS.inn)));document.querySelectorAll("#vsDiff button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.v===(VS.diff??0))));stadSegFill("vsStad","vs");vsOrdSum();}
 function showVs(){show("scrVs");$("vsOrd").hidden=true;fillVs();}
-$("btnVs").addEventListener("click",()=>{audioInit&&audioInit();showVs();});
+/* 続きから・はじめからを選ぶ箱（CPU対戦・ペナントの途中まで観た試合で使う 2026-12-17 州さん） */
+function resumeAsk(title,sub,onCont,onNew,newLb){const d=document.createElement("div");d.className="rptBox resumeAsk";
+  d.innerHTML=`<div role="dialog" aria-label="${esc(title)}"><b class="hpT">${esc(title)}</b><p class="lsHint">${esc(sub)}</p><div class="rptBtns"><button type="button" class="gbR" data-k="c">続きから</button><button type="button" class="gbW" data-k="n">${esc(newLb||"はじめから")}</button></div></div>`;
+  d.addEventListener("click",e=>{if(e.target===d){d.remove();return;}const b=e.target.closest("button");if(!b)return;d.remove();if(b.dataset.k==="c")onCont();else onNew();});document.body.appendChild(d);}
+$("btnVs").addEventListener("click",()=>{audioInit&&audioInit();const S=vsRead();
+  if(S){const W=S.w;resumeAsk("途中のCPU対戦があります",`${W.inn}回${W.top?"表":"裏"}　${W.teams[0].name} ${W.runs[0]} - ${W.runs[1]} ${W.teams[1].name}`,()=>startWatch({vsResume:S}),()=>{vsClearSave();showVs();},"新しく始める");return;}
+  showVs();});
 $("btnVsBack").addEventListener("click",()=>{if(!$("vsOrd").hidden){vsOrdClose();return;}show("scrMatch");});
 $("vsMine").addEventListener("click",e=>{const b=e.target.closest(".vsTm");if(!b)return;VS.me=+b.dataset.i;vsSave();fillVs();});   /* 同じチーム同士も選べる（2026-12-02 州さん） */
 $("vsOpp").addEventListener("click",e=>{const b=e.target.closest(".vsTm");if(!b)return;VS.op=+b.dataset.i;vsSave();fillVs();});
@@ -9481,7 +9495,7 @@ function render(dt){
   if(G.mode==="replay"&&W3.walk&&W3.walk.on){G._wkRes=true;try{wkClose();}catch(e){}}
   else if(G._wkRes&&G.mode!=="replay"){if(!WATCH||!inGame)G._wkRes=false;else if($("scrPause").hidden&&!paused){G._wkRes=false;try{wkOpen();}catch(e){}}}   /* タイムの一覧から開いた時は、一覧を閉じて試合に戻ってから歩き直す */
   ctx.clearRect(0,0,W,H);
-  ctx.save();ctx.font=`600 ${Math.round(Math.max(9,U*0.022))}px ${css("--f-body")}`;ctx.textAlign="right";ctx.textBaseline="bottom";ctx.fillStyle="rgba(230,236,248,.32)";ctx.fillText("v305",W-6,H-4);ctx.restore();   /* 版数（スクショでどの版か分かるように） */
+  ctx.save();ctx.font=`600 ${Math.round(Math.max(9,U*0.022))}px ${css("--f-body")}`;ctx.textAlign="right";ctx.textBaseline="bottom";ctx.fillStyle="rgba(230,236,248,.32)";ctx.fillText("v306",W-6,H-4);ctx.restore();   /* 版数（スクショでどの版か分かるように） */
   {const rb=$("replayBar");const want=G.mode!=="replay"||!!G._dbEndRep;   /* ダービーの結果の画面の後ろのリプレーは、操作のボタンを出さない */if(rb.hidden!==want)rb.hidden=want;const sk=$("repSkipBtn");if(sk.hidden!==want)sk.hidden=want;for(const id of ["repPauseBtn","repBackBtn","repShareBtn","repRptBtn"]){const e=$(id);const w2=id==="repRptBtn"?(want||!DB.debug||!(WATCH||rptFbOK())):want;if(e.hidden!==w2){e.hidden=w2;if(!w2&&id!=="repRptBtn"&&id!=="repShareBtn")repPauseMark();}}const bd=$("repBand");if(bd.hidden!==want)bd.hidden=want;const five=!$("repRptBtn").hidden;if(!bd.classList.contains("four"))bd.classList.add("four");if(bd.classList.contains("five")!==five)bd.classList.toggle("five",five);}   /* シェア（準備中）はいつも、報告はデバッグモードの時だけ一番上に */   /* 報告ボタンは、報告を作れる場面だけ */   /* リプレーのスキップは試合前と同じ右下のボタン */
   {const ib=$("introSkipBtn");const iw=!(inGame&&WATCH&&G.mode==="intro"&&G.intro&&G.intro.full);if(ib.hidden!==iw)ib.hidden=iw;}   /* 試合開始前の場面だけ「スキップ」 */
   {const vb=$("viewBar");const want=(W3.walk&&W3.walk.on)||!WATCH||G.mode==="replay"||G.mode==="over"||!inGame||(G.mode==="intro"&&!!G.intro&&!!G.intro.full)||vsMe()||!$("vsPitch").hidden||vsHoldCam();   /* CPU対戦：自分で打つ・投げる時は視点のボタンを出さない（打席の視点・投手の後ろに決まる。球種のボタンと重なる） */   /* 開始前の場面は視点が決まっているので出さない（右下は「スキップ」だけ） */if(vb.hidden!==want)vb.hidden=want;{const wb=$("walkBtn"),wh=!!(WATCH&&WATCH.vs)||(!(W3.walk&&W3.walk.on)&&(G.mode==="replay"||G.mode==="over"||(G.mode==="intro"&&!!G.intro&&!!G.intro.full)));   /* リプレー中・試合前の映像・試合後は歩けない（2026-12-08 州さん：リプレーの打球を捕りに行けていた） */if(wb.hidden!==wh)wb.hidden=wh;}}   /* CPU対戦では歩かない（2026-12-05 州さん：牽制の時などに「歩く」が出ていた） */
@@ -9592,7 +9606,11 @@ document.querySelectorAll(".fsBtn").forEach(btn=>btn.addEventListener("click",as
   catch(e){btn.setAttribute("aria-label","この環境では全画面にできません");btn.title="この環境では全画面にできません";btn.classList.add("ng");setTimeout(()=>{btn.classList.remove("ng");fsLabel();},2200);return;}
   setTimeout(fsLabel,150);}));
 document.addEventListener("fullscreenchange",fsLabel);document.addEventListener("webkitfullscreenchange",fsLabel);
-$("btnWatchEnd").addEventListener("click",()=>{stopWatch();paused=false;inGame=false;show("scrMatch");fillMatch();});   /* 観戦をやめてホームへ */
+$("btnWatchEnd").addEventListener("click",()=>{const quit=()=>{stopWatch();paused=false;inGame=false;show("scrMatch");fillMatch();};
+  if(WATCH&&WATCH.vs&&!WATCH.over){vsSaveW();const d=document.createElement("div");d.className="rptBox resumeAsk";   /* CPU対戦の途中：保存したことを伝えてから（2026-12-17 州さん） */
+    d.innerHTML=`<div role="dialog" aria-label="試合をやめる"><b class="hpT">試合をやめますか？</b><p class="lsHint">この試合は保存しました。トップの「CPU対戦」から続きができます。</p><div class="rptBtns"><button type="button" class="gbW" data-k="b">戻る</button><button type="button" class="gbR" data-k="q">やめる</button></div></div>`;
+    d.addEventListener("click",e=>{if(e.target===d){d.remove();return;}const b=e.target.closest("button");if(!b)return;d.remove();if(b.dataset.k==="q")quit();});document.body.appendChild(d);return;}
+  quit();});   /* 観戦をやめてホームへ */   /* 観戦をやめてホームへ */
 $("btnQuit").addEventListener("click",()=>{if(WATCH)stopWatch();const wd=!!DERBY;if(DERBY){DB_SEL=DERBY.s;derbyQuit();}FB_SC.length=0;   /* やめたら打席のリプレーの一覧も空に（打席の番号が1から数え直しになるので） */paused=false;inGame=false;if(wd){showDerby();return;}show("scrBat");fillMatch();});   /* ダービーの途中でやめたら、ステージセレクトへ */   /* 選手を変える：フリーバッティングの準備の画面へ */
 $("btnFB").addEventListener("click",()=>{show("scrBat");fillMatch();});
 $("btnDerby0").addEventListener("click",()=>showDerby());   /* トップのホームランダービー（2026-11-29 夜。フリーバッティングの上に同じ大きさで） */
@@ -10019,11 +10037,11 @@ $("weScenes").addEventListener("click",e=>{const b=e.target.closest("button.scRo
    中身は JSON を deflate して base64 にしたもの（圧縮できない端末では、そのまま base64） */
 /* フリーバッティングの報告：打球の数字（速さ・角度・方向・打者）と、崩れた所・壊れたスコアボード。手元で同じ打球を計算し直して調べる（tools/report.js） */
 function rptFbOK(){const R=G.replay,r=R&&R.res;return !WATCH&&!!(r&&r.EV!=null&&r.LA!=null&&r.sp!=null);}
-async function rptFb(){const R=G.replay,r=R.res;const o={v:"v305",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,fb:{EV:r.EV,LA:r.LA,sp:r.sp,bat:r._bat||null,kind:r.kind,label:r.label,dist:r.dist,hitBoard:!!r.hitBoard,pens:(r.pens||[]).map(p=>p.what),hits:(r.hits||[]).map(p=>p.what)},view:R.view,zones:W3.zonesOut?W3.zonesOut():[],sb:W3.sbParts?W3.sbParts():[]};
+async function rptFb(){const R=G.replay,r=R.res;const o={v:"v306",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,fb:{EV:r.EV,LA:r.LA,sp:r.sp,bat:r._bat||null,kind:r.kind,label:r.label,dist:r.dist,hitBoard:!!r.hitBoard,pens:(r.pens||[]).map(p=>p.what),hits:(r.hits||[]).map(p=>p.what)},view:R.view,zones:W3.zonesOut?W3.zonesOut():[],sb:W3.sbParts?W3.sbParts():[]};
   const js=JSON.stringify(o);let code;
   try{const cs=new CompressionStream("deflate-raw");const buf=await new Response(new Blob([js]).stream().pipeThrough(cs)).arrayBuffer();let bin="";const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)bin+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));code="GBR1:"+btoa(bin);}
   catch(e){code="GBR0:"+btoa(unescape(encodeURIComponent(js)));}
-  return `限界突破ベースボール v305 の場面の報告\n場面：フリーバッティング ${r.label||r.kind||""}（飛距離 ${r.dist!=null?r.dist+"m":"-"}・打球角度 ${Math.round(r.LA)}°）\n視点：${R.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
+  return `限界突破ベースボール v306 の場面の報告\n場面：フリーバッティング ${r.label||r.kind||""}（飛距離 ${r.dist!=null?r.dist+"m":"-"}・打球角度 ${Math.round(r.LA)}°）\n視点：${R.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
 function rptPack(v,slim){   /* 報告用に詰める：rptUnpack（tools/report.js）と対になる */
   if(typeof v==="number")return Number.isInteger(v)?v:Math.round(v*1000)/1000;
   if(Array.isArray(v)){if(v.length>=6&&v.every(q=>q&&typeof q==="object"&&!Array.isArray(q))){const ks=Object.keys(v[0]);const kj=ks.join();if(ks.length>=2&&v.every(q=>Object.keys(q).join()===kj)){
@@ -10039,11 +10057,11 @@ async function rptText(){const W=WATCH,R=G.replay;if(!R)return null;if(rptFbOK()
   const {ids}=wsIds(W);const th=s.r&&s.r._sc?s.r._sc.thumb:null;if(th)s.r._sc.thumb=null;let sj;try{sj=wscSer(s,ids);}finally{if(th)s.r._sc.thumb=th;}
   /* 報告を短くする（2026-12-16 州さん：2万字で切れてコピーできなかった）：数字は小数3桁に丸め、打球の通り道のような同じ形の並びは列ごとに前との差だけを並べる（GBR2）。
      それでも1万字を超える時は、選手の成績（g・s）を省く。読む側は tools/report.js の rptUnpack */
-  const o={v:"v305",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,view:W.view,spd:W.spd,teams:rptPack(W.teams),sc:rptPack(JSON.parse(sj)),inn:W.inn,top:W.top,runs:W.runs,line:W.line,scenes:(W.scenes||[]).length};
+  const o={v:"v306",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,view:W.view,spd:W.spd,teams:rptPack(W.teams),sc:rptPack(JSON.parse(sj)),inn:W.inn,top:W.top,runs:W.runs,line:W.line,scenes:(W.scenes||[]).length};
   let code=await rptZip(JSON.stringify(o),"GBR2:");
   if(code.length>10000){o.teams=rptPack(W.teams,true);o.slim=1;code=await rptZip(JSON.stringify(o),"GBR2:");}
   const lab=`${s.inn}回${s.top?"表":"裏"} ${s.name||""} ${scLabel(s)}`;
-  return `限界突破ベースボール v305 の場面の報告\n場面：${lab}\n視点：${W.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
+  return `限界突破ベースボール v306 の場面の報告\n場面：${lab}\n視点：${W.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
 function rptShow(t){const d=document.createElement("div");d.className="rptBox";d.innerHTML=`<div><b>この場面の報告</b><span style="font-size:13px;opacity:.8">自動でコピーできませんでした。下の文字を長押しで全部選んでコピーしてください。</span><textarea readonly></textarea><button type="button" class="gbR">閉じる</button></div>`;d.querySelector("textarea").value=t;d.querySelector("button").onclick=()=>d.remove();document.body.appendChild(d);const ta=d.querySelector("textarea");ta.focus();ta.select();}
 $("repRptBtn").addEventListener("click",async()=>{const b=$("repRptBtn");const R=G.replay;const was=R&&R.paused;if(R)R.paused=true;   /* 作っている間は止めておく */
   let t=null;try{t=await rptText();}catch(e){t=null;}if(R&&!was)R.paused=false;if(!t){b.title="報告できませんでした";return;}DBG.lastRpt=t;   /* テスト用に最後の報告を残す */
@@ -11503,7 +11521,7 @@ fontsReady.then(()=>{
     if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>W3.scoreboard());}
   catch(e){$("status").textContent="3D表示を準備できませんでした（"+e.message+"）";$("status").classList.add("err");console.error(e);}
 });
-window.__G=G;window.__swing=swing;window.__dbg={lgEdPut,lgEdOut,lgEdMove,lgEdSync,lgSwapOpen,slotSpec,pkSub,lgVenue,lgVenueName,get WATCH_VENUE(){return WATCH&&WATCH.venue;},cmAllLines,cmYomi,cmChkStart,goodsOpen,myPush,myStart,mySnap,STAD_SHOT,hrLandT,markBook,cmEligible,cmPhKey,get CMD(){return CMD;},get CMPH(){return CMPH;},CM_SIDE,dmPack,dmUnpack,endWatch,edBatAt,makePitch,ballAt,swing,wkOpen,wkClose,setPaused:v=>{paused=v;},playFbScene:i=>playFbScene(i),fbN:()=>FB_SC.length,addRecord,loadRec,derbyStart,derbyPitch,get DERBY(){return DERBY;},lgNew:y=>lgNew(y),pcStory:(p,b)=>pcStory(p,b),psAll:L=>psAll(L),endAtBat:k=>endAtBat(k),ntPhPut:(a,b)=>ntPhPut(a,b),bkShow:m=>bkShow(m),rptText,lgMark,playScene,rptFbOK,luckHit,startPickoff,setAlignment,fMul,wscSer,wsIds,LG_STARS,LG_STAR_SIM,stepGame,startReplay,stAllowed,stKeep,stTick,hasAC:()=>!!AC,stJpKey,stRoma,stFielder,wBt:()=>wBt(),stStyle,ST,spdLabel,cmSit,cmGrade,closeHome,closeRep,cmRepFlag,introSkip,bgMake,stPos,lgNew,lgSeasonName,lgMagic,lgRemain,lgReview,lgFinishDay,lgNextSeason,lgAwards,lgStand,lgSim,lgGet,lgLoad,lgSave,lgMigrate,lgWatch,lgShow,lgRender,lgH2H,get LG(){return LG;},set LG(v){LG=v;},CMD,CMX,CMRX,CMPH,cmCtxD,closeW,drawCm,drawTelop,drawMarks,drawReplayInfo,pEff,pTired,planPitchChange,cmChop,crowdEv,render,playScene,endScene,cmEv,CMT,DB,ballT,cmYomi,cmUtter,DBG,G,W3,FIELDERS,planAdvance,resolveHit,foulFly,makeError,planRun,stealRes,watchSteal,pickoffRes,getB,getP,fenceDist,update,startWatch,stopWatch,get WATCH(){return WATCH;},get ACHS(){return ACHS;},achToasts,achHit};
+window.__G=G;window.__swing=swing;window.__dbg={vsRead,wsFor,lgWatch,stopWatch,show,lgEdPut,lgEdOut,lgEdMove,lgEdSync,lgSwapOpen,slotSpec,pkSub,lgVenue,lgVenueName,get WATCH_VENUE(){return WATCH&&WATCH.venue;},cmAllLines,cmYomi,cmChkStart,goodsOpen,myPush,myStart,mySnap,STAD_SHOT,hrLandT,markBook,cmEligible,cmPhKey,get CMD(){return CMD;},get CMPH(){return CMPH;},CM_SIDE,dmPack,dmUnpack,endWatch,edBatAt,makePitch,ballAt,swing,wkOpen,wkClose,setPaused:v=>{paused=v;},playFbScene:i=>playFbScene(i),fbN:()=>FB_SC.length,addRecord,loadRec,derbyStart,derbyPitch,get DERBY(){return DERBY;},lgNew:y=>lgNew(y),pcStory:(p,b)=>pcStory(p,b),psAll:L=>psAll(L),endAtBat:k=>endAtBat(k),ntPhPut:(a,b)=>ntPhPut(a,b),bkShow:m=>bkShow(m),rptText,lgMark,playScene,rptFbOK,luckHit,startPickoff,setAlignment,fMul,wscSer,wsIds,LG_STARS,LG_STAR_SIM,stepGame,startReplay,stAllowed,stKeep,stTick,hasAC:()=>!!AC,stJpKey,stRoma,stFielder,wBt:()=>wBt(),stStyle,ST,spdLabel,cmSit,cmGrade,closeHome,closeRep,cmRepFlag,introSkip,bgMake,stPos,lgNew,lgSeasonName,lgMagic,lgRemain,lgReview,lgFinishDay,lgNextSeason,lgAwards,lgStand,lgSim,lgGet,lgLoad,lgSave,lgMigrate,lgWatch,lgShow,lgRender,lgH2H,get LG(){return LG;},set LG(v){LG=v;},CMD,CMX,CMRX,CMPH,cmCtxD,closeW,drawCm,drawTelop,drawMarks,drawReplayInfo,pEff,pTired,planPitchChange,cmChop,crowdEv,render,playScene,endScene,cmEv,CMT,DB,ballT,cmYomi,cmUtter,DBG,G,W3,FIELDERS,planAdvance,resolveHit,foulFly,makeError,planRun,stealRes,watchSteal,pickoffRes,getB,getP,fenceDist,update,startWatch,stopWatch,get WATCH(){return WATCH;},get ACHS(){return ACHS;},achToasts,achHit};
 })();
 </script>
 <!-- 河川敷の配置を考える画面（2026-12-05 州さん）：ゲームと同じ src/ をまるごと入れて、河川敷の作り方と名所の判定をそのまま使う。
