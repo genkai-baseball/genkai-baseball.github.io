@@ -929,6 +929,7 @@ table.lgRs td.ra{width:auto;}
 .screen.paper table.lgt td,.screen.paper table.lgt td.nm{color:var(--chalk);}
 .uiToast{position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:70;padding:10px 18px;border-radius:999px;background:rgba(10,15,24,.9);color:#fff;font:800 14px var(--f-body);pointer-events:none;transition:opacity .4s;}
 .uiToast.out{opacity:0;}
+.uiToast.recChip{top:auto;bottom:calc(150px + env(safe-area-inset-bottom,0px));padding:8px 16px;font-size:13px;}   /* 裏で録っている動画ができるのを待つ間の小さな札 */
 /* 動画シェア（2026-12-05）：録画の後に出す小さなパネル。録画中はリプレーの操作ボタンを隠す */
 .recPanel{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:72;padding:14px 16px;border-radius:18px;background:rgba(10,15,24,.92);color:#fff;font:800 15px var(--f-body);text-align:center;width:min(340px,calc(100vw - 32px));}
 .recPanel .recBtns{display:flex;gap:8px;margin-top:10px;}.recPanel .recBtns button{flex:1;}
@@ -2274,6 +2275,8 @@ body:not(.ke) select{pointer-events:none;}
         </div>
         <div class="setH" data-c="F">球場</div>
         <div class="row" id="repairRow" data-c="F"><button id="btnRepair" class="gbW" type="button">壊れた設備を修復</button></div>
+        <div class="setH" data-c="T">シェア</div>
+        <div class="toggles col" data-c="T"><label class="tg"><input type="checkbox" id="optRecAuto"> リプレーを録っておく</label></div>
         <div class="setH" data-c="T" id="dmHead">セーブデータ管理</div>
         <div class="row dmRow" data-c="T"><button type="button" class="gbW" id="dmSave">ファイルに保存</button><button type="button" class="gbW" id="dmLoad">ファイルから読み込む</button></div>
         <input type="file" id="dmFile" accept=".txt,.gkb,text/plain" hidden>
@@ -2397,19 +2400,19 @@ const BOLT='<svg class="bolt" viewBox="0 0 24 24" role="img" aria-label="限界�
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 /* ---- エラーの記録：遊んでいる端末で起きたエラーを、直近50件までブラウザに残す（設定の「エラーの記録をコピー」で貼ってもらう） ---- */
 const ERR_KEY="genkai-errlog",ERR_MAX=50;
-const ERRLOG=(()=>{try{const a=JSON.parse(localStorage.getItem(ERR_KEY)||"[]");if(!Array.isArray(a))return [];const b=a.filter(e=>e&&e.v==="v307");if(b.length!==a.length)localStorage.setItem(ERR_KEY,JSON.stringify(b));return b;}catch(e){return [];}})();   /* 前の版のエラーは、新しい版を開いた時に消す（2026-12-08 州さん：「消す」ボタンをなくした代わり） */
+const ERRLOG=(()=>{try{const a=JSON.parse(localStorage.getItem(ERR_KEY)||"[]");if(!Array.isArray(a))return [];const b=a.filter(e=>e&&e.v==="v308");if(b.length!==a.length)localStorage.setItem(ERR_KEY,JSON.stringify(b));return b;}catch(e){return [];}})();   /* 前の版のエラーは、新しい版を開いた時に消す（2026-12-08 州さん：「消す」ボタンをなくした代わり） */
 let errUi=null;   /* 設定画面の表示を直す関数（画面ができてから入れる） */
 function errRec(kind,msg,stack){try{const m=String(msg||"").slice(0,300),s=String(stack||"").split("\n").slice(0,8).join("\n").slice(0,1200);
     let mode="";try{mode=typeof G!=="undefined"&&G?String(G.mode):"";}catch(e){}
     const last=ERRLOG[ERRLOG.length-1];
     let save=true;if(last&&last.m===m&&last.s===s){last.n=(last.n||1)+1;last.t2=new Date().toISOString();save=last.n<=3||last.n%60===0;}   /* 同じエラーが続いたら回数だけ数える（毎フレーム出るエラーで埋まらない） */
-    else{ERRLOG.push({t:new Date().toISOString(),v:"v307",k:kind,m,s,mode,n:1});while(ERRLOG.length>ERR_MAX)ERRLOG.shift();}
+    else{ERRLOG.push({t:new Date().toISOString(),v:"v308",k:kind,m,s,mode,n:1});while(ERRLOG.length>ERR_MAX)ERRLOG.shift();}
     if(save){try{localStorage.setItem(ERR_KEY,JSON.stringify(ERRLOG));}catch(e){}   /* 毎フレーム出るエラーで書き込み続けない */
     if(errUi)errUi();}}catch(e){}}
 window.addEventListener("error",e=>{if(e&&e.message)errRec("error",e.message,(e.error&&e.error.stack)||((e.filename||"")+":"+e.lineno+":"+e.colno));});
 window.addEventListener("unhandledrejection",e=>{const r=e&&e.reason;errRec("promise",r&&r.message||String(r),r&&r.stack);});
 {const ce=console.error.bind(console);console.error=(...a)=>{ce(...a);const x=a.find(v=>v&&v.stack);errRec("console",a.map(v=>v&&v.message||String(v)).join(" "),x&&x.stack);};}   /* 受け止めて画面には出さないエラー（3Dの準備に失敗など）も残す */
-function errText(){const h=[`限界突破ベースボール v307 のエラーの記録（${ERRLOG.length}件）`,`コピーした時刻：${new Date().toISOString()}`,`画面：${innerWidth}x${innerHeight}・倍率${devicePixelRatio||1}`,`端末：${navigator.userAgent}`,""];
+function errText(){const h=[`限界突破ベースボール v308 のエラーの記録（${ERRLOG.length}件）`,`コピーした時刻：${new Date().toISOString()}`,`画面：${innerWidth}x${innerHeight}・倍率${devicePixelRatio||1}`,`端末：${navigator.userAgent}`,""];
   ERRLOG.forEach((e,i)=>{h.push(`#${i+1} ${e.t}${e.n>1?`（${e.n}回・最後 ${e.t2}）`:""} ${e.v} ${e.k} 場面:${e.mode||"-"}`,e.m,e.s,"");});return h.join("\n");}
 /* 打球速度の表示用：打球の飛び方はそのまま、数字だけ実際の野球に近づける（250km/h以下は0.78倍、600km/hにかけて1倍へ） */
 const nf=n=>(n==null||n===""||isNaN(+n))?String(n??""):(+n).toLocaleString("ja-JP",{maximumFractionDigits:3});   /* 数字の3桁区切り（1,234） */
@@ -2506,6 +2509,7 @@ $("selP").addEventListener("change",e=>{DB.selP=e.target.value;save();fillMatch(
 $("selB").addEventListener("change",e=>{DB.selB=e.target.value;save();fillMatch();});
 function bindOpt(a,b,key){[a,b].forEach(id=>$(id).addEventListener("change",e=>{DB[key]=e.target.checked;$(a).checked=$(b).checked=DB[key];save();}));}
 /* 球場の音は1つのスイッチ（観戦とフリーバッティングで同じ）：トップのフリーバッティングの画面と設定のどちらで変えても両方そろえる */
+$("optRecAuto").addEventListener("change",e=>{DB.recAuto=e.target.checked;save();});   /* シェア用に、見どころのリプレーを裏で動画にしておく（2026-12-17） */
 ["optFbCrowd","optCrowd"].forEach(id=>$(id).addEventListener("change",e=>{DB.fbCrowd=DB.crowdOn=e.target.checked;$("optFbCrowd").checked=$("optCrowd").checked=e.target.checked;save();}));
 bindOpt("optSlow","optSlow2","slow");bindOpt("optManual","optManual2","manualCur");bindOpt("optMark","optMark2","mark");
 
@@ -2641,7 +2645,7 @@ $("edPark").addEventListener("click",()=>{$("edSheet").hidden=true;if(myBuilt())
 $("btnEditDone").addEventListener("click",()=>{if(EDIT_FROM==="scrMatch")show("scrMatch");else{show("scrBat");fillMatch();}});
 /* 設定：タイム画面の「設定」の中身を、トップの設定画面へ一時的に移して見せる（同じスイッチを2つ持たない） */
 {const ss=$("soundSet"),home=ss.parentNode,next=ss.nextSibling;let wasOpen=false;
-  $("btnSet").addEventListener("click",()=>{try{$("glDiag").innerHTML=glDiagText();cmvDiag();}catch(e){}wasOpen=ss.open;$("watchToggles").hidden=false;ss.querySelectorAll(".wOnly").forEach(e=>e.hidden=false);$("optZone").checked=DB.zone!==false;$("optCm").checked=DB.cmOn!==false;segRepSync();$("optNextAuto").checked=!!DB.nextAuto;$("optCrowd").checked=DB.crowdOn!==false;ss.classList.remove("ctxF","ctxW","ctxV");ss.classList.add("ctxT");$("setHost").appendChild(ss);ss.open=true;show("scrSet");});
+  $("btnSet").addEventListener("click",()=>{try{$("glDiag").innerHTML=glDiagText();cmvDiag();}catch(e){}wasOpen=ss.open;$("watchToggles").hidden=false;ss.querySelectorAll(".wOnly").forEach(e=>e.hidden=false);$("optZone").checked=DB.zone!==false;$("optCm").checked=DB.cmOn!==false;segRepSync();$("optNextAuto").checked=!!DB.nextAuto;$("optCrowd").checked=DB.crowdOn!==false;$("optRecAuto").checked=DB.recAuto!==false;ss.classList.remove("ctxF","ctxW","ctxV");ss.classList.add("ctxT");$("setHost").appendChild(ss);ss.open=true;show("scrSet");});
   $("btnSetBack").addEventListener("click",()=>{home.insertBefore(ss,next);ss.classList.remove("ctxT");ss.open=wasOpen;show("scrMatch");});}
 /* デバッグモード（設定）：オンの時だけ、リプレーの報告ボタンと「開発者向けの記録」を出す */
 /* 打撃アシストはいつもオン（2026-12-05 州さん：ミートカーソルは見せない）。デバッグモードで「ミートカーソルを手で動かす」にした時だけ、カーソルを出して手で動かす */
@@ -9175,7 +9179,7 @@ let dbShareText="";
 function dbEndRep(r){const sc=r&&FB_SC.find(x=>x.r===r);if(!sc||!sc.r._sc)return;
   try{if(playFbS(sc,"scrDerbyEnd",true)){G._dbEndRep=true;show("scrDerbyEnd");$("scrDerbyEnd").classList.add("rep");}}catch(e){}}
 function dbStopRep(){$("scrDerbyEnd").classList.remove("rep");if(!G._dbEndRep)return;G._dbEndRep=false;const R=G.replay;if(G.mode==="replay"&&R&&R.hist){scRestore(R.hist);G.replay=null;$("replayBar").hidden=true;}}
-$("dbShare").addEventListener("click",()=>{if(typeof REC!=="undefined"&&REC)return;if(G._dbEndRep&&G.mode==="replay"&&recStart(dbShareText)){uiToast("録画中…（後ろのリプレーを動画にします）");return;}   /* 動画シェア（2026-12-05）：後ろで流しているリプレーを動画にして、文と一緒にシェア。作れない端末は今までどおり文だけ */const t=dbShareText+"\n"+GAME_URL;if(navigator.share&&/github\.io$/.test(location.hostname)){navigator.share({text:dbShareText,url:GAME_URL}).catch(()=>{});return;}   /* 新しい場所では、スマホの共有メニュー（X・LINE など）を開く */const ok=()=>uiToast("シェア用の文をコピーしました");const ng=()=>{const el=$("dbShareTx");el.value=t;el.hidden=false;el.select();uiToast("コピーできなかったので、下の文を長押しでコピーしてください");};
+$("dbShare").addEventListener("click",()=>{if(G._dbEndRep&&G.mode==="replay"&&recAsk(dbShareText,"録画中…（後ろのリプレーを動画にします）"))return;   /* 動画シェア（2026-12-05）：後ろで流しているリプレーを動画にして、文と一緒にシェア。作れない端末は今までどおり文だけ */const t=dbShareText+"\n"+GAME_URL;if(navigator.share&&/github\.io$/.test(location.hostname)){navigator.share({text:dbShareText,url:GAME_URL}).catch(()=>{});return;}   /* 新しい場所では、スマホの共有メニュー（X・LINE など）を開く */const ok=()=>uiToast("シェア用の文をコピーしました");const ng=()=>{const el=$("dbShareTx");el.value=t;el.hidden=false;el.select();uiToast("コピーできなかったので、下の文を長押しでコピーしてください");};
   try{navigator.clipboard.writeText(t).then(ok,ng);}catch(e){ng();}});
 function derbyQuit(){DERBY=null;W3.angry&&W3.angry(0);}
 /* 試合中の左上：面・相手・本数とノルマ・残りの球（4面はアウトと球速） */
@@ -9495,7 +9499,7 @@ function render(dt){
   if(G.mode==="replay"&&W3.walk&&W3.walk.on){G._wkRes=true;try{wkClose();}catch(e){}}
   else if(G._wkRes&&G.mode!=="replay"){if(!WATCH||!inGame)G._wkRes=false;else if($("scrPause").hidden&&!paused){G._wkRes=false;try{wkOpen();}catch(e){}}}   /* タイムの一覧から開いた時は、一覧を閉じて試合に戻ってから歩き直す */
   ctx.clearRect(0,0,W,H);
-  ctx.save();ctx.font=`600 ${Math.round(Math.max(9,U*0.022))}px ${css("--f-body")}`;ctx.textAlign="right";ctx.textBaseline="bottom";ctx.fillStyle="rgba(230,236,248,.32)";ctx.fillText("v307",W-6,H-4);ctx.restore();   /* 版数（スクショでどの版か分かるように） */
+  ctx.save();ctx.font=`600 ${Math.round(Math.max(9,U*0.022))}px ${css("--f-body")}`;ctx.textAlign="right";ctx.textBaseline="bottom";ctx.fillStyle="rgba(230,236,248,.32)";ctx.fillText("v308",W-6,H-4);ctx.restore();   /* 版数（スクショでどの版か分かるように） */
   {const rb=$("replayBar");const want=G.mode!=="replay"||!!G._dbEndRep;   /* ダービーの結果の画面の後ろのリプレーは、操作のボタンを出さない */if(rb.hidden!==want)rb.hidden=want;const sk=$("repSkipBtn");if(sk.hidden!==want)sk.hidden=want;for(const id of ["repPauseBtn","repBackBtn","repShareBtn","repRptBtn"]){const e=$(id);const w2=id==="repRptBtn"?(want||!DB.debug||!(WATCH||rptFbOK())):want;if(e.hidden!==w2){e.hidden=w2;if(!w2&&id!=="repRptBtn"&&id!=="repShareBtn")repPauseMark();}}const bd=$("repBand");if(bd.hidden!==want)bd.hidden=want;const five=!$("repRptBtn").hidden;if(!bd.classList.contains("four"))bd.classList.add("four");if(bd.classList.contains("five")!==five)bd.classList.toggle("five",five);}   /* シェア（準備中）はいつも、報告はデバッグモードの時だけ一番上に */   /* 報告ボタンは、報告を作れる場面だけ */   /* リプレーのスキップは試合前と同じ右下のボタン */
   {const ib=$("introSkipBtn");const iw=!(inGame&&WATCH&&G.mode==="intro"&&G.intro&&G.intro.full);if(ib.hidden!==iw)ib.hidden=iw;}   /* 試合開始前の場面だけ「スキップ」 */
   {const vb=$("viewBar");const want=(W3.walk&&W3.walk.on)||!WATCH||G.mode==="replay"||G.mode==="over"||!inGame||(G.mode==="intro"&&!!G.intro&&!!G.intro.full)||vsMe()||!$("vsPitch").hidden||vsHoldCam();   /* CPU対戦：自分で打つ・投げる時は視点のボタンを出さない（打席の視点・投手の後ろに決まる。球種のボタンと重なる） */   /* 開始前の場面は視点が決まっているので出さない（右下は「スキップ」だけ） */if(vb.hidden!==want)vb.hidden=want;{const wb=$("walkBtn"),wh=!!(WATCH&&WATCH.vs)||(!(W3.walk&&W3.walk.on)&&(G.mode==="replay"||G.mode==="over"||(G.mode==="intro"&&!!G.intro&&!!G.intro.full)));   /* リプレー中・試合前の映像・試合後は歩けない（2026-12-08 州さん：リプレーの打球を捕りに行けていた） */if(wb.hidden!==wh)wb.hidden=wh;}}   /* CPU対戦では歩かない（2026-12-05 州さん：牽制の時などに「歩く」が出ていた） */
@@ -10037,11 +10041,11 @@ $("weScenes").addEventListener("click",e=>{const b=e.target.closest("button.scRo
    中身は JSON を deflate して base64 にしたもの（圧縮できない端末では、そのまま base64） */
 /* フリーバッティングの報告：打球の数字（速さ・角度・方向・打者）と、崩れた所・壊れたスコアボード。手元で同じ打球を計算し直して調べる（tools/report.js） */
 function rptFbOK(){const R=G.replay,r=R&&R.res;return !WATCH&&!!(r&&r.EV!=null&&r.LA!=null&&r.sp!=null);}
-async function rptFb(){const R=G.replay,r=R.res;const o={v:"v307",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,fb:{EV:r.EV,LA:r.LA,sp:r.sp,bat:r._bat||null,kind:r.kind,label:r.label,dist:r.dist,hitBoard:!!r.hitBoard,pens:(r.pens||[]).map(p=>p.what),hits:(r.hits||[]).map(p=>p.what)},view:R.view,zones:W3.zonesOut?W3.zonesOut():[],sb:W3.sbParts?W3.sbParts():[]};
+async function rptFb(){const R=G.replay,r=R.res;const o={v:"v308",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,fb:{EV:r.EV,LA:r.LA,sp:r.sp,bat:r._bat||null,kind:r.kind,label:r.label,dist:r.dist,hitBoard:!!r.hitBoard,pens:(r.pens||[]).map(p=>p.what),hits:(r.hits||[]).map(p=>p.what)},view:R.view,zones:W3.zonesOut?W3.zonesOut():[],sb:W3.sbParts?W3.sbParts():[]};
   const js=JSON.stringify(o);let code;
   try{const cs=new CompressionStream("deflate-raw");const buf=await new Response(new Blob([js]).stream().pipeThrough(cs)).arrayBuffer();let bin="";const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)bin+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));code="GBR1:"+btoa(bin);}
   catch(e){code="GBR0:"+btoa(unescape(encodeURIComponent(js)));}
-  return `限界突破ベースボール v307 の場面の報告\n場面：フリーバッティング ${r.label||r.kind||""}（飛距離 ${r.dist!=null?r.dist+"m":"-"}・打球角度 ${Math.round(r.LA)}°）\n視点：${R.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
+  return `限界突破ベースボール v308 の場面の報告\n場面：フリーバッティング ${r.label||r.kind||""}（飛距離 ${r.dist!=null?r.dist+"m":"-"}・打球角度 ${Math.round(r.LA)}°）\n視点：${R.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
 function rptPack(v,slim){   /* 報告用に詰める：rptUnpack（tools/report.js）と対になる */
   if(typeof v==="number")return Number.isInteger(v)?v:Math.round(v*1000)/1000;
   if(Array.isArray(v)){if(v.length>=6&&v.every(q=>q&&typeof q==="object"&&!Array.isArray(q))){const ks=Object.keys(v[0]);const kj=ks.join();if(ks.length>=2&&v.every(q=>Object.keys(q).join()===kj)){
@@ -10057,11 +10061,11 @@ async function rptText(){const W=WATCH,R=G.replay;if(!R)return null;if(rptFbOK()
   const {ids}=wsIds(W);const th=s.r&&s.r._sc?s.r._sc.thumb:null;if(th)s.r._sc.thumb=null;let sj;try{sj=wscSer(s,ids);}finally{if(th)s.r._sc.thumb=th;}
   /* 報告を短くする（2026-12-16 州さん：2万字で切れてコピーできなかった）：数字は小数3桁に丸め、打球の通り道のような同じ形の並びは列ごとに前との差だけを並べる（GBR2）。
      それでも1万字を超える時は、選手の成績（g・s）を省く。読む側は tools/report.js の rptUnpack */
-  const o={v:"v307",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,view:W.view,spd:W.spd,teams:rptPack(W.teams),sc:rptPack(JSON.parse(sj)),inn:W.inn,top:W.top,runs:W.runs,line:W.line,scenes:(W.scenes||[]).length};
+  const o={v:"v308",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,view:W.view,spd:W.spd,teams:rptPack(W.teams),sc:rptPack(JSON.parse(sj)),inn:W.inn,top:W.top,runs:W.runs,line:W.line,scenes:(W.scenes||[]).length};
   let code=await rptZip(JSON.stringify(o),"GBR2:");
   if(code.length>10000){o.teams=rptPack(W.teams,true);o.slim=1;code=await rptZip(JSON.stringify(o),"GBR2:");}
   const lab=`${s.inn}回${s.top?"表":"裏"} ${s.name||""} ${scLabel(s)}`;
-  return `限界突破ベースボール v307 の場面の報告\n場面：${lab}\n視点：${W.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
+  return `限界突破ベースボール v308 の場面の報告\n場面：${lab}\n視点：${W.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
 function rptShow(t){const d=document.createElement("div");d.className="rptBox";d.innerHTML=`<div><b>この場面の報告</b><span style="font-size:13px;opacity:.8">自動でコピーできませんでした。下の文字を長押しで全部選んでコピーしてください。</span><textarea readonly></textarea><button type="button" class="gbR">閉じる</button></div>`;d.querySelector("textarea").value=t;d.querySelector("button").onclick=()=>d.remove();document.body.appendChild(d);const ta=d.querySelector("textarea");ta.focus();ta.select();}
 $("repRptBtn").addEventListener("click",async()=>{const b=$("repRptBtn");const R=G.replay;const was=R&&R.paused;if(R)R.paused=true;   /* 作っている間は止めておく */
   let t=null;try{t=await rptText();}catch(e){t=null;}if(R&&!was)R.paused=false;if(!t){b.title="報告できませんでした";return;}DBG.lastRpt=t;   /* テスト用に最後の報告を残す */
@@ -10080,23 +10084,48 @@ function uiToast(t){const d=document.createElement("div");d.className="uiToast";
    形式は端末が作れるもの（mp4、だめなら webm） */
 let REC=null;
 function recHead(r){if(!r)return "";const lb=r.label||(r.kind==="HR"?"ホームラン":"");const ev=r.EV?`打球速度 ${nf(dispEV(r.EV))}km/h`:"";const d=r.dist?`飛距離 ${nf(r.dist)}m`:"";return [lb,ev,d].filter(Boolean).join("　");}
-function recStart(text){if(REC||G.mode!=="replay"||!window.MediaRecorder)return false;const gl=$("gl"),cv=$("cv");if(!gl||!gl.width)return false;
+/* 裏で録っておく（2026-12-17 州さん：押してから頭から流し直すのは体験がよくない）。見どころのリプレー（ホームラン・点・際どいプレー・経過から開いた場面・ダービーの結果）は、流し始めた時から黙って録る。
+   録り終わった動画は最近の2つまで持っておき、シェアを押したらすぐ端末のシェアを開く。録っている途中に押したら「動画を作っています」を出し、できたら「シェア」のボタンを出す。
+   戻した・飛ばした時は、その録画は捨てる（押してあれば、今までどおり頭から録り直す） */
+const REC_KEEP=[];
+function recKey(r){return r?[r.kind,r.EV,r.dist,r.label,r.T,r.landT,(r.path||[]).length].map(x=>typeof x==="number"?x.toFixed(3):x==null?"":String(x)).join("|"):"";}
+function recWorth(R){const r=R&&R.res;if(!r)return false;return !!(G._dbEndRep||R.hist||R.close||r.kind==="HR"||(r.kind==="hit"&&r.bases===4)||r.ent||r.embedFence||r._runsN>0);}
+function recFound(R){const k=R&&recKey(R.res);return (k&&REC_KEEP.find(x=>x.key===k))||null;}
+function recAutoTry(){const R=G.replay;if(REC||!R||R._recTry||DB.recAuto===false)return;R._recTry=true;
+  if(!recWorth(R)||recFound(R)||R.t>0.3||(R.pre!=null&&R.preDur>0&&R.pre>0.3))return;recStart("",true);}
+function recChip(on){let c=$("recChip");if(!on){if(c)c.remove();return;}if(c)return;c=document.createElement("div");c.id="recChip";c.className="uiToast recChip";c.textContent="動画を作っています";document.body.appendChild(c);}
+function recShareNow(f,text){const t=text||f.text||f.head;const can=!!(navigator.canShare&&(()=>{try{return navigator.canShare({files:[f.file]});}catch(e){return false;}})());
+  if(can){DBG.lastShare={name:f.file.name,auto:!!f.auto};navigator.share({files:[f.file],text:(t?t+"\n":"")+GAME_URL}).catch(()=>{});return;}recPanel(f.file,t);}
+/* シェアのボタン：録ってあればすぐ、録っている途中なら待つ、どちらでもなければ頭から流し直して録る */
+function recAsk(text,msg){const R=G.replay;const f=recFound(R);if(f){recShareNow(f,text);return true;}
+  if(REC&&REC.auto&&REC.R===R){REC.want=true;if(text)REC.text=text;recChip(true);return true;}if(REC)return true;
+  if(recStart(text)){uiToast(msg);return true;}return false;}
+function recStart(text,auto){if(REC||G.mode!=="replay"||!window.MediaRecorder)return false;const gl=$("gl"),cv=$("cv");if(!gl||!gl.width)return false;
   const sc=Math.min(1,720/Math.min(gl.width,gl.height)),w=Math.round(gl.width*sc/2)*2,h=Math.round(gl.height*sc/2)*2;const cc=document.createElement("canvas");cc.width=w;cc.height=h;const g=cc.getContext("2d");
   const mime=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"].find(m=>{try{return MediaRecorder.isTypeSupported(m);}catch(e){return false;}});if(!mime||!cc.captureStream)return false;
   let rec;try{rec=new MediaRecorder(cc.captureStream(30),{mimeType:mime,videoBitsPerSecond:5e6});}catch(e){return false;}
-  const R=G.replay;REC={cc,g,rec,chunks:[],t0:performance.now(),mime,w,h,head:recHead(R&&R.res),text:text||"",gl,cv,frames:0};
-  rec.ondataavailable=e=>{if(e.data&&e.data.size)REC&&REC.chunks.push(e.data);};rec.onstop=()=>recDone();
-  repBack(99);if(R)R.paused=false;recFrame();rec.start(250);document.body.classList.add("recOn");return true;}
+  const R=G.replay;const Q=REC={cc,g,rec,chunks:[],t0:performance.now(),mime,w,h,head:recHead(R&&R.res),text:text||"",gl,cv,frames:0,auto:!!auto,R,key:recKey(R&&R.res),ok:!auto,lt:R?R.t:0,lp:R?R.pre:null,ps:false,run:0,last:performance.now()};
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)Q.chunks.push(e.data);};rec.onstop=()=>recDone(Q);
+  if(!auto){repBack(99);if(R)R.paused=false;document.body.classList.add("recOn");}recFrame();rec.start(250);return true;}
 function recFrame(){const Q=REC;if(!Q)return;const {g,w,h}=Q;g.fillStyle="#000";g.fillRect(0,0,w,h);try{g.drawImage(Q.gl,0,0,w,h);g.drawImage(Q.cv,0,0,w,h);}catch(e){}
   const k=w/390,band=Math.round(64*k);g.fillStyle="rgba(200,16,28,.92)";g.fillRect(0,Math.round(h*0.78),w,band);   /* 見出し：赤い帯に白の太字（スポーツ新聞の見出し）。下の方に置く（上は打球の数字・実績解除の表示と重なる） */
   g.fillStyle="#fff";g.textAlign="center";g.textBaseline="middle";let fs=Math.round(26*k);g.font=`900 ${fs}px "Dela Gothic One","M PLUS Rounded 1c",sans-serif`;
   const ht=Q.head||"限界突破ベースボール";while(fs>10&&g.measureText(ht).width>w*0.92){fs--;g.font=`900 ${fs}px "Dela Gothic One","M PLUS Rounded 1c",sans-serif`;}g.fillText(ht,w/2,Math.round(h*0.78)+band/2);
   g.fillStyle="rgba(10,15,24,.75)";g.fillRect(0,h-Math.round(40*k),w,Math.round(40*k));g.fillStyle="#fff";g.font=`800 ${Math.round(15*k)}px "M PLUS Rounded 1c",sans-serif`;g.fillText("限界突破ベースボール　"+GAME_URL.replace("https:"+"/"+"/","").replace(/\/$/,""),w/2,h-Math.round(20*k));Q.frames++;}
-function recTick(){const Q=REC;if(!Q||Q.rec.state!=="recording")return;recFrame();if(G.mode!=="replay"||performance.now()-Q.t0>15000)try{Q.rec.stop();}catch(e){recDone();}}   /* リプレーが終わるか15秒で止める */
-function recDone(){const Q=REC;REC=null;document.body.classList.remove("recOn");if(!Q)return;const blob=new Blob(Q.chunks,{type:Q.mime.split(";")[0]});
+function recStop(Q,ok){if(REC===Q)REC=null;Q.ok=ok;document.body.classList.remove("recOn");try{if(Q.rec.state!=="inactive")Q.rec.stop();else recDone(Q);}catch(e){recDone(Q);}}
+function recTick(){const Q=REC;if(!Q||Q.rec.state==="inactive")return;const R=G.replay,now=performance.now();
+  if(Q.auto){if(G.mode!=="replay"||R!==Q.R){recStop(Q,Q.reach);return;}
+    const back=R.pre!=null?(Q.lp==null||R.pre<Q.lp-0.05):(Q.lp==null&&R.t<Q.lt-0.05);
+    if(back){if(Q.reach){recStop(Q,true);return;}const want=Q.want,tx=Q.text;recStop(Q,false);if(want){recChip(false);recStart(tx);}return;}   /* 戻した：録り終わっていれば（ダービーの結果の繰り返しなど）そこまでを使う。途中なら捨てる */
+    if(!!R.paused!==Q.ps){Q.ps=!!R.paused;try{Q.ps?Q.rec.pause():Q.rec.resume();}catch(e){}}   /* 一時停止の間は録らない */
+    Q.lt=R.t;Q.lp=R.pre;if(R.pre==null&&R.t>=R.landT-0.2)Q.reach=true;if(Q.ps){Q.last=now;return;}}
+  Q.run+=now-Q.last;Q.last=now;recFrame();if(G.mode!=="replay"||Q.run>15000){Q.reach=true;recStop(Q,true);}}   /* リプレーが終わるか15秒で止める */   /* リプレーが終わるか15秒で止める */
+function recDone(Q){if(!Q||Q.done)return;Q.done=true;if(REC===Q)REC=null;if(!Q.auto)document.body.classList.remove("recOn");
+  if(!Q.ok||!Q.chunks.length){if(Q.want){recChip(false);uiToast("動画を作れませんでした。もう一度押してください");}return;}const blob=new Blob(Q.chunks,{type:Q.mime.split(";")[0]});
   const ext=/mp4/.test(Q.mime)?"mp4":"webm",name=`genkai-baseball-${new Date().toISOString().slice(0,19).replace(/[-:T]/g,"")}.${ext}`;const file=new File([blob],name,{type:blob.type});
-  DBG.lastVideo={shot:DBG.recShot?Q.cc.toDataURL("image/jpeg",0.7):null,size:blob.size,mime:Q.mime,w:Q.w,h:Q.h,frames:Q.frames,sec:+((performance.now()-Q.t0)/1000).toFixed(1),head:Q.head};   /* テスト用 */
-  recPanel(file,Q.text||Q.head);}
+  DBG.lastVideo={shot:DBG.recShot?Q.cc.toDataURL("image/jpeg",0.7):null,size:blob.size,mime:Q.mime,w:Q.w,h:Q.h,frames:Q.frames,sec:+((performance.now()-Q.t0)/1000).toFixed(1),head:Q.head,auto:Q.auto};   /* テスト用 */
+  const it={key:Q.key,file,text:Q.text,head:Q.head,auto:Q.auto};const j=REC_KEEP.findIndex(x=>x.key===Q.key);if(j>=0)REC_KEEP.splice(j,1);REC_KEEP.unshift(it);REC_KEEP.length=Math.min(REC_KEEP.length,2);
+  if(Q.auto&&!Q.want)return;recChip(false);recPanel(file,Q.text||Q.head);}
 function recPanel(file,text){let p=$("recPanel");if(p)p.remove();p=document.createElement("div");p.id="recPanel";p.className="recPanel";
   const canShare=!!(navigator.canShare&&(()=>{try{return navigator.canShare({files:[file]});}catch(e){return false;}})());
   p.innerHTML=`<b>動画ができました</b><div class="recBtns">${canShare?'<button type="button" class="gbR" data-a="share"><span class="lb">シェア</span></button>':""}<button type="button" class="gbW" data-a="save"><span class="lb">保存</span></button><button type="button" class="gbW" data-a="close"><span class="lb">閉じる</span></button></div>`;
@@ -10105,7 +10134,7 @@ function recPanel(file,text){let p=$("recPanel");if(p)p.remove();p=document.crea
     if(a==="share"){navigator.share({files:[file],text:(text?text+"\n":"")+GAME_URL}).catch(()=>{});}
     else if(a==="save"){const u=URL.createObjectURL(file),l=document.createElement("a");l.href=u;l.download=file.name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);uiToast("動画を保存しました");}
     else p.remove();});}
-$("repShareBtn").addEventListener("click",()=>{if(REC)return;if(recStart())uiToast("録画中…（リプレーを頭から流します）");else uiToast("この端末では動画を作れませんでした");});
+$("repShareBtn").addEventListener("click",()=>{if(!recAsk("","録画中…（リプレーを頭から流します）"))uiToast("この端末では動画を作れませんでした");});
 /* ================= 実況（観戦モード）：実況アナ（A）と解説者（B）の掛け合いを、字幕とブラウザの読み上げで =================
    ・試合の出来事（cmEv）から、その場の数字を差し込んだ言い回しを選んで、順番待ちの列に積む
    ・熱量は4段階（0 平常／1 ざわつく／2 山場／3 壊れる＝1試合2回まで）。中継はホーム（後攻）寄り
@@ -11489,22 +11518,23 @@ function menuBg(now,dt){const port0=H>W,sR=1,t=now/1000,a=sR*((port0?0.95:0.95)+
 let last=performance.now();
 function stepGame(dt){const n=WATCH&&!vsMe()?WATCH.spd:1;for(let i=0;i<n;i++){if(i>0&&G.mode==="replay")break;update(dt);}}   /* 1フレーム分進める。観戦モードの早送りは何回も進める（リプレイは1回。速さはリプレイの中で決める） */
 /* 描画の記録（スマホでのちらつきの原因調べ）：画面の記憶領域が足りずに描画が一度切れた回数と、極端に長くかかったコマ（0.1秒以上）。タイム画面の設定のいちばん下に出す */
-const GLD={lost:0,back:0,long:[],gs:0,wasIn:false,prev:null,info:null};
+const GLD={lost:0,back:0,long:[],gs:0,wasIn:false,prev:null,info:null,rp:{n:[0,0],ms:[0,0]}};
 {const cvg=$("gl");cvg.addEventListener("webglcontextlost",()=>{GLD.lost++;GLD.lostAt=GLD.gs?(performance.now()-GLD.gs)/1000:0;});cvg.addEventListener("webglcontextrestored",()=>{GLD.back++;});}
 /* 「試合開始から何秒の所」で、0.05〜3秒かかったコマ。3秒以上は画面を離れていた時間なので数えない。そのコマの直前の処理で、シェーダー・絵・形を新しく作っていたら、それも書く */
 function glDiagText(){const L=GLD.long;const ago=t=>`試合開始から${t.toFixed(1)}秒`;
   /* 描画の記録（2026-12-08 州さん）：3D描画の中断（回数。あれば最後の時刻）と、カクつき（0.05秒以上止まったコマ：回数と長い順に3つ） */
   const top=[...L].sort((a,b)=>b.ms-a.ms).slice(0,3).map(q=>`${(q.ms/1000).toFixed(2)}秒・${q.at<1.5?"開いた直後":ago(q.at)}${q.work?"（"+q.work+"）":""}`);
-  return `<b>描画の記録</b><br>・3D描画の中断：${GLD.lost}回${GLD.lost?`（最後：${ago(GLD.lostAt)}）`:""}<br>・カクつき：${L.length}回${L.length?`（${top.join("、")}）`:""}`;}
+  return `<b>描画の記録</b><br>・3D描画の中断：${GLD.lost}回${GLD.lost?`（最後：${ago(GLD.lostAt)}）`:""}<br>・カクつき：${L.length}回${L.length?`（${top.join("、")}）`:""}<br>・リプレーの滑らかさ：${["録画なし","録画しながら"].map((nm,k)=>`${nm} ${GLD.rp.n[k]?(1000*GLD.rp.n[k]/GLD.rp.ms[k]).toFixed(0)+"コマ/秒（"+GLD.rp.n[k]+"コマ）":"まだなし"}`).join("・")}`;}
 function frame(now){
   if(inGame&&!GLD.wasIn){GLD.gs=now;GLD.long=[];GLD.lost=0;}GLD.wasIn=inGame;   /* 試合（フリーバッティング・観戦）を始めた所から数え直す */
   {const gap=now-last;if(inGame&&!paused&&gap>=50&&gap<3000&&document.visibilityState==="visible"){GLD.long.push({ms:Math.round(gap),at:(now-GLD.gs)/1000,work:GLD.prev});if(GLD.long.length>30)GLD.long.shift();}}
+  {const gap=now-last;if(inGame&&!paused&&G.mode==="replay"&&gap>0&&gap<250&&document.visibilityState==="visible"){const k=REC&&REC.rec.state==="recording"?1:0;GLD.rp.n[k]++;GLD.rp.ms[k]+=gap;}}   /* リプレーの滑らかさ：録画しながら／録画なし（裏で録るのが重くないかを州さんのスマホで見る 2026-12-17） */
   const fs0=performance.now(),inf0=W3.glInfo?W3.glInfo():null;
   const dt=Math.min(0.05,(now-last)/1000);last=now;
   try{
   if(inGame&&!paused){stepGame(dt);G.lastFrame=performance.now();}
   crowdTick();stTick();
-  if(inGame){render(dt);if(REC)recTick();}else{ctx.clearRect(0,0,W,H);if(MENU3D&&(!$("scrMatch").hidden||!$("scrDerby").hidden||MENU_BG2())&&$("scrEdit").hidden&&!document.body.classList.contains("ke"))menuBg(now,dt);}   /* エディットは選手の絵を描いた後に描く（02-screens の edFigStart） */   /* HRダービーのセレクトも、トップと同じ昼の球場の上に */
+  if(inGame){render(dt);if(REC)recTick();if(!REC&&G.mode==="replay")recAutoTry();}else{ctx.clearRect(0,0,W,H);if(MENU3D&&(!$("scrMatch").hidden||!$("scrDerby").hidden||MENU_BG2())&&$("scrEdit").hidden&&!document.body.classList.contains("ke"))menuBg(now,dt);}   /* エディットは選手の絵を描いた後に描く（02-screens の edFigStart） */   /* HRダービーのセレクトも、トップと同じ昼の球場の上に */
   }catch(e){errRec("error",e&&e.message||e,e&&e.stack);try{if(G.mode==="replay")endReplay();}catch(e2){}}   /* 1コマでエラーが出ても止まらない（iPad でリプレイの途中にエラーが出て、画面ごと固まり、ボタンも効かなくなった）。リプレイ中なら終える */
   {const inf1=W3.glInfo?W3.glInfo():null,w=[];if(inf0&&inf1){if(inf1.prog>inf0.prog)w.push(`シェーダー作成${inf1.prog-inf0.prog}`);if(inf1.tex>inf0.tex)w.push(`絵${inf1.tex-inf0.tex}枚`);if(inf1.geo>inf0.geo+2)w.push(`形${inf1.geo-inf0.geo}`);}
     const cost=performance.now()-fs0;if(cost>=40)w.push(`処理${Math.round(cost)}ms`);if(G.mode==="intro"&&G.intro){const I=G.intro,sg=I.segs&&I.segs[I.si];if(sg&&sg.kind)w.push("場面:"+sg.kind);}GLD.prev=w.length?w.join("・"):null;}   /* このコマでした重い作業（次のコマが遅れたら、その原因の候補として書く） */
@@ -11521,7 +11551,7 @@ fontsReady.then(()=>{
     if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>W3.scoreboard());}
   catch(e){$("status").textContent="3D表示を準備できませんでした（"+e.message+"）";$("status").classList.add("err");console.error(e);}
 });
-window.__G=G;window.__swing=swing;window.__dbg={vsRead,wsFor,lgWatch,stopWatch,show,lgEdPut,lgEdOut,lgEdMove,lgEdSync,lgSwapOpen,slotSpec,pkSub,lgVenue,lgVenueName,get WATCH_VENUE(){return WATCH&&WATCH.venue;},cmAllLines,cmYomi,cmChkStart,goodsOpen,myPush,myStart,mySnap,STAD_SHOT,hrLandT,markBook,cmEligible,cmPhKey,get CMD(){return CMD;},get CMPH(){return CMPH;},CM_SIDE,dmPack,dmUnpack,endWatch,edBatAt,makePitch,ballAt,swing,wkOpen,wkClose,setPaused:v=>{paused=v;},playFbScene:i=>playFbScene(i),fbN:()=>FB_SC.length,addRecord,loadRec,derbyStart,derbyPitch,get DERBY(){return DERBY;},lgNew:y=>lgNew(y),pcStory:(p,b)=>pcStory(p,b),psAll:L=>psAll(L),endAtBat:k=>endAtBat(k),ntPhPut:(a,b)=>ntPhPut(a,b),bkShow:m=>bkShow(m),rptText,lgMark,playScene,rptFbOK,luckHit,startPickoff,setAlignment,fMul,wscSer,wsIds,LG_STARS,LG_STAR_SIM,stepGame,startReplay,stAllowed,stKeep,stTick,hasAC:()=>!!AC,stJpKey,stRoma,stFielder,wBt:()=>wBt(),stStyle,ST,spdLabel,cmSit,cmGrade,closeHome,closeRep,cmRepFlag,introSkip,bgMake,stPos,lgNew,lgSeasonName,lgMagic,lgRemain,lgReview,lgFinishDay,lgNextSeason,lgAwards,lgStand,lgSim,lgGet,lgLoad,lgSave,lgMigrate,lgWatch,lgShow,lgRender,lgH2H,get LG(){return LG;},set LG(v){LG=v;},CMD,CMX,CMRX,CMPH,cmCtxD,closeW,drawCm,drawTelop,drawMarks,drawReplayInfo,pEff,pTired,planPitchChange,cmChop,crowdEv,render,playScene,endScene,cmEv,CMT,DB,ballT,cmYomi,cmUtter,DBG,G,W3,FIELDERS,planAdvance,resolveHit,foulFly,makeError,planRun,stealRes,watchSteal,pickoffRes,getB,getP,fenceDist,update,startWatch,stopWatch,get WATCH(){return WATCH;},get ACHS(){return ACHS;},achToasts,achHit};
+window.__G=G;window.__swing=swing;window.__dbg={REC_KEEP,get FB_SC(){return FB_SC;},recNow:()=>REC&&{auto:REC.auto,want:!!REC.want},vsRead,wsFor,lgWatch,stopWatch,show,lgEdPut,lgEdOut,lgEdMove,lgEdSync,lgSwapOpen,slotSpec,pkSub,lgVenue,lgVenueName,get WATCH_VENUE(){return WATCH&&WATCH.venue;},cmAllLines,cmYomi,cmChkStart,goodsOpen,myPush,myStart,mySnap,STAD_SHOT,hrLandT,markBook,cmEligible,cmPhKey,get CMD(){return CMD;},get CMPH(){return CMPH;},CM_SIDE,dmPack,dmUnpack,endWatch,edBatAt,makePitch,ballAt,swing,wkOpen,wkClose,setPaused:v=>{paused=v;},playFbScene:i=>playFbScene(i),fbN:()=>FB_SC.length,addRecord,loadRec,derbyStart,derbyPitch,get DERBY(){return DERBY;},lgNew:y=>lgNew(y),pcStory:(p,b)=>pcStory(p,b),psAll:L=>psAll(L),endAtBat:k=>endAtBat(k),ntPhPut:(a,b)=>ntPhPut(a,b),bkShow:m=>bkShow(m),rptText,lgMark,playScene,rptFbOK,luckHit,startPickoff,setAlignment,fMul,wscSer,wsIds,LG_STARS,LG_STAR_SIM,stepGame,startReplay,stAllowed,stKeep,stTick,hasAC:()=>!!AC,stJpKey,stRoma,stFielder,wBt:()=>wBt(),stStyle,ST,spdLabel,cmSit,cmGrade,closeHome,closeRep,cmRepFlag,introSkip,bgMake,stPos,lgNew,lgSeasonName,lgMagic,lgRemain,lgReview,lgFinishDay,lgNextSeason,lgAwards,lgStand,lgSim,lgGet,lgLoad,lgSave,lgMigrate,lgWatch,lgShow,lgRender,lgH2H,get LG(){return LG;},set LG(v){LG=v;},CMD,CMX,CMRX,CMPH,cmCtxD,closeW,drawCm,drawTelop,drawMarks,drawReplayInfo,pEff,pTired,planPitchChange,cmChop,crowdEv,render,playScene,endScene,cmEv,CMT,DB,ballT,cmYomi,cmUtter,DBG,G,W3,FIELDERS,planAdvance,resolveHit,foulFly,makeError,planRun,stealRes,watchSteal,pickoffRes,getB,getP,fenceDist,update,startWatch,stopWatch,get WATCH(){return WATCH;},get ACHS(){return ACHS;},achToasts,achHit};
 })();
 </script>
 <!-- 河川敷の配置を考える画面（2026-12-05 州さん）：ゲームと同じ src/ をまるごと入れて、河川敷の作り方と名所の判定をそのまま使う。
