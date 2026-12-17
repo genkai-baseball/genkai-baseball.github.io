@@ -2400,19 +2400,19 @@ const BOLT='<svg class="bolt" viewBox="0 0 24 24" role="img" aria-label="限界�
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 /* ---- エラーの記録：遊んでいる端末で起きたエラーを、直近50件までブラウザに残す（設定の「エラーの記録をコピー」で貼ってもらう） ---- */
 const ERR_KEY="genkai-errlog",ERR_MAX=50;
-const ERRLOG=(()=>{try{const a=JSON.parse(localStorage.getItem(ERR_KEY)||"[]");if(!Array.isArray(a))return [];const b=a.filter(e=>e&&e.v==="v324");if(b.length!==a.length)localStorage.setItem(ERR_KEY,JSON.stringify(b));return b;}catch(e){return [];}})();   /* 前の版のエラーは、新しい版を開いた時に消す（2026-12-08 州さん：「消す」ボタンをなくした代わり） */
+const ERRLOG=(()=>{try{const a=JSON.parse(localStorage.getItem(ERR_KEY)||"[]");if(!Array.isArray(a))return [];const b=a.filter(e=>e&&e.v==="v325");if(b.length!==a.length)localStorage.setItem(ERR_KEY,JSON.stringify(b));return b;}catch(e){return [];}})();   /* 前の版のエラーは、新しい版を開いた時に消す（2026-12-08 州さん：「消す」ボタンをなくした代わり） */
 let errUi=null;   /* 設定画面の表示を直す関数（画面ができてから入れる） */
 function errRec(kind,msg,stack){try{const m=String(msg||"").slice(0,300),s=String(stack||"").split("\n").slice(0,8).join("\n").slice(0,1200);
     let mode="";try{mode=typeof G!=="undefined"&&G?String(G.mode):"";}catch(e){}
     const last=ERRLOG[ERRLOG.length-1];
     let save=true;if(last&&last.m===m&&last.s===s){last.n=(last.n||1)+1;last.t2=new Date().toISOString();save=last.n<=3||last.n%60===0;}   /* 同じエラーが続いたら回数だけ数える（毎フレーム出るエラーで埋まらない） */
-    else{ERRLOG.push({t:new Date().toISOString(),v:"v324",k:kind,m,s,mode,n:1});while(ERRLOG.length>ERR_MAX)ERRLOG.shift();}
+    else{ERRLOG.push({t:new Date().toISOString(),v:"v325",k:kind,m,s,mode,n:1});while(ERRLOG.length>ERR_MAX)ERRLOG.shift();}
     if(save){try{localStorage.setItem(ERR_KEY,JSON.stringify(ERRLOG));}catch(e){}   /* 毎フレーム出るエラーで書き込み続けない */
     if(errUi)errUi();}}catch(e){}}
 window.addEventListener("error",e=>{if(e&&e.message)errRec("error",e.message,(e.error&&e.error.stack)||((e.filename||"")+":"+e.lineno+":"+e.colno));});
 window.addEventListener("unhandledrejection",e=>{const r=e&&e.reason;errRec("promise",r&&r.message||String(r),r&&r.stack);});
 {const ce=console.error.bind(console);console.error=(...a)=>{ce(...a);const x=a.find(v=>v&&v.stack);errRec("console",a.map(v=>v&&v.message||String(v)).join(" "),x&&x.stack);};}   /* 受け止めて画面には出さないエラー（3Dの準備に失敗など）も残す */
-function errText(){const h=[`限界突破ベースボール v324 のエラーの記録（${ERRLOG.length}件）`,`コピーした時刻：${new Date().toISOString()}`,`画面：${innerWidth}x${innerHeight}・倍率${devicePixelRatio||1}`,`端末：${navigator.userAgent}`,""];
+function errText(){const h=[`限界突破ベースボール v325 のエラーの記録（${ERRLOG.length}件）`,`コピーした時刻：${new Date().toISOString()}`,`画面：${innerWidth}x${innerHeight}・倍率${devicePixelRatio||1}`,`端末：${navigator.userAgent}`,""];
   ERRLOG.forEach((e,i)=>{h.push(`#${i+1} ${e.t}${e.n>1?`（${e.n}回・最後 ${e.t2}）`:""} ${e.v} ${e.k} 場面:${e.mode||"-"}`,e.m,e.s,"");});return h.join("\n");}
 /* 打球速度の表示用：打球の飛び方はそのまま、数字だけ実際の野球に近づける（250km/h以下は0.78倍、600km/hにかけて1倍へ） */
 const nf=n=>(n==null||n===""||isNaN(+n))?String(n??""):(+n).toLocaleString("ja-JP",{maximumFractionDigits:3});   /* 数字の3桁区切り（1,234） */
@@ -6654,6 +6654,32 @@ const W3=(()=>{
       H.add(pmesh(cap(sr,sL),saus,0,sy,0));
       {const pts=[],hx=sL/2-sr-0.08;for(let i=0;i<=40;i++){const t=i/40,z=Math.sin(t*Math.PI*6)*0.075;pts.push(new T3.Vector3(-hx+t*2*hx,sy+Math.sqrt(sr*sr-z*z)-0.006,z));}H.add(new T3.Mesh(new T3.TubeGeometry(new T3.CatmullRomCurve3(pts),80,0.02,6),pm("lam",{color:0xf2c11e,emissive:0x3a2a00})));}   /* マスタード：くねった先でも、ソーセージの丸い面の高さに合わせる */
       G.add(H);}
+    else if(o.topper==="crepe"||o.topper==="karaage"||o.topper==="kakigori"){const H=new T3.Group(),k=o.dogScale,ry=yt+0.2,b0=-0.2;H.position.set(xc,ry+0.26+0.22*k,0);H.scale.setScalar(k);   /* 屋根の上の飾り：ホットドッグと同じ台と柱に、dogScale 倍で載せる。H の中では y=b0 が台の上（2026-12-17 州さん） */
+      G.add(pmesh(new T3.CylinderGeometry(0.42,0.48,0.07,20),chrome,xc,ry+0.035,0));G.add(pmesh(new T3.CylinderGeometry(0.07,0.09,0.24,10),chrome,xc,ry+0.17,0));
+      const lam=(c,e)=>pm("lam",{color:c,emissive:e||0}),flat=c=>pm("lam",{color:c,flatShading:true}),stripe=(a,b,n)=>pm("lam",{map:plzStripe(a,b,n),side:T3.DoubleSide});
+      if(o.topper==="crepe"){const C=new T3.Group();C.position.y=b0;C.rotation.z=0.16;C.rotation.x=-0.08;H.add(C);   /* 少し斜めに立てたクレープ */
+        C.add(pmesh(new T3.CylinderGeometry(0.33,0.02,0.78,20,1,true),stripe("#d8392b","#fff6e8",12),0,0.39,0));   /* 三角の包み紙 */
+        H.add(pmesh(new T3.CylinderGeometry(0.16,0.2,0.2,16),chrome,0,b0+0.1,0));H.add(pmesh(new T3.TorusGeometry(0.16,0.025,6,20),chrome,0,b0+0.2,0,Math.PI/2));   /* 先を差しておく立て（細い先で立っているように見えないように） */
+        {const g=new T3.CylinderGeometry(0.37,0.31,0.16,32,1,true),pa=g.attributes.position;for(let v=0;v<pa.count;v++){const x=pa.getX(v),z=pa.getZ(v),y=pa.getY(v),a=Math.atan2(z,x);if(y>0)pa.setY(v,y+Math.sin(a*7)*0.035);}g.computeVertexNormals();C.add(pmesh(g,pm("lam",{color:0xf2c27a,side:T3.DoubleSide}),0,0.83,0));}   /* 生地のふち（波） */
+        C.add(pmesh(new T3.CircleGeometry(0.33,24),lam(0xf0d9a8),0,0.8,0,-Math.PI/2));
+        for(const [x,z,r,dy] of [[-0.13,0.06,0.19,0],[0.12,-0.07,0.2,0],[0.03,0.15,0.17,0],[0.0,-0.02,0.16,0.14]]){const g=new T3.SphereGeometry(r,16,12);g.scale(1,0.8,1);C.add(pmesh(g,lam(0xfffdf6,0x1a1a18),x,0.84+r*0.45+dy,z));}   /* クリーム */
+        for(const [x,z,ry2] of [[0.22,0.12,0.4],[-0.24,-0.1,2.6],[0.06,-0.24,4.4]]){const g=new T3.SphereGeometry(0.11,14,10,0,Math.PI);g.scale(0.8,1.2,0.8);const m=pmesh(g,lam(0xe8323a,0x200000),x,1.0,z,0,ry2,0.25);C.add(m);   /* 半分に切ったいちご（切り口は白っぽい） */
+          const f=new T3.CircleGeometry(0.11,14,0,Math.PI);f.scale(0.8,1.2,1);const fm=pmesh(f,lam(0xffd0cc),x,1.0,z,0,ry2,0.25);fm.rotateY(-Math.PI/2);C.add(fm);}
+        {const pts=[];for(let i=0;i<=40;i++){const t=i/40,a=t*Math.PI*2;pts.push(new T3.Vector3(Math.sin(a*3)*0.2,1.06+Math.cos(a*2)*0.02-Math.abs(t-0.5)*0.22,-0.22+t*0.44));}C.add(new T3.Mesh(new T3.TubeGeometry(new T3.CatmullRomCurve3(pts),90,0.016,6),lam(0x5a3320)));}}   /* チョコソースの線 */
+      else if(o.topper==="karaage"){H.add(pmesh(new T3.CylinderGeometry(0.42,0.3,0.52,20,1,true),stripe("#d8392b","#fff6e8",14),0,b0+0.26,0));H.add(pmesh(new T3.CircleGeometry(0.3,20),lam(0xfff6e8),0,b0+0.005,0,Math.PI/2));   /* 紙カップ */
+        H.add(pmesh(new T3.TorusGeometry(0.42,0.025,6,24),lam(0xfff6e8),0,b0+0.52,0,Math.PI/2));H.add(pmesh(new T3.CircleGeometry(0.41,20),lam(0xb8682a),0,b0+0.47,0,-Math.PI/2));
+        [[-0.17,0.58,0.1,0],[0.16,0.6,-0.08,1],[0.02,0.62,0.2,0],[-0.04,0.6,-0.2,1],[0.22,0.66,0.16,0],[-0.22,0.68,-0.1,1],[0,0.8,0,0]].forEach(([x,y,z,c],i)=>{const g=plzLowBlob(0.2,0.16,0.18,40+i);g.rotateY(i*1.7);H.add(pmesh(g,flat(c?0xa85a22:0xc97b30),x,b0+y,z));});   /* からあげ（ゴツゴツ、揚げ色の濃淡） */
+        H.add(pmesh(new T3.CylinderGeometry(0.012,0.012,0.5,6),lam(0xe8d2a0),0.12,b0+0.98,0.04,0.2,0,-0.35));   /* ようじ */
+        {const g=new T3.CylinderGeometry(0.17,0.17,0.08,14,1,false,0,Math.PI);H.add(pmesh(g,lam(0xf6e04a,0x201a00),-0.36,b0+0.62,0.28,Math.PI/2,0.5,0.4));}}   /* レモン */
+      else{H.add(pmesh(new T3.CylinderGeometry(0.36,0.26,0.38,20),lam(0xbfe8ff),0,b0+0.19,0));H.add(pmesh(new T3.TorusGeometry(0.36,0.02,6,24),lam(0x6ec3f0),0,b0+0.38,0,Math.PI/2));   /* カップ */
+        const ice=plzLowBlob(0.42,0.46,0.42,77);H.add(pmesh(ice,flat(0xf6fbff),0,b0+0.56,0));   /* 山盛りの氷 */
+        {const src=plzLowBlob(0.43,0.47,0.43,77).toNonIndexed(),pa=src.attributes.position,out=[];for(let i=0;i<pa.count;i+=3){let cx=0,cy=0,cz=0;for(let j=0;j<3;j++){cx+=pa.getX(i+j);cy+=pa.getY(i+j);cz+=pa.getZ(i+j);}cx/=3;cy/=3;cz/=3;const a=Math.atan2(cz,cx);if(cy>0.2+Math.sin(a*5)*0.09+Math.sin(a*3+1)*0.05)for(let j=0;j<3;j++)out.push(pa.getX(i+j),pa.getY(i+j),pa.getZ(i+j));}
+          const g=new T3.BufferGeometry();g.setAttribute("position",new T3.Float32BufferAttribute(out,3));g.computeVertexNormals();g.setAttribute("uv",new T3.Float32BufferAttribute(new Float32Array(out.length/3*2),2));H.add(pmesh(g,pm("lam",{color:0xe8323a,emissive:0x220000,flatShading:true}),0,b0+0.56,0));}   /* いちごのシロップ：上から垂れる（ふちを波打たせる） */
+        H.add(pmesh(new T3.CylinderGeometry(0.018,0.018,0.6,6),lam(0xff8fb0),0.14,b0+0.98,0.06,0.15,0,-0.3));H.add(pmesh(plzRBox(0.07,0.025,0.1,0.01),lam(0xff8fb0),0.04,b0+0.7,0.03,0.15,0,-0.3));   /* ストローのスプーン */
+        const fx=0.62;H.add(pmesh(new T3.CylinderGeometry(0.014,0.014,1.2,6),lam(0xb0b6bd),fx,b0+0.6,0));   /* 「氷」の旗 */
+        {const ft=ptex("koori",128,160,(g,w,h)=>{g.fillStyle="#fffdf6";g.fillRect(0,0,w,h);g.fillStyle="#2a6fd8";g.beginPath();g.moveTo(0,h);for(let x=0;x<=w;x+=4)g.lineTo(x,h*0.8+Math.sin(x/w*Math.PI*4)*7);g.lineTo(w,h);g.fill();g.fillStyle="#d8322a";g.font=`900 92px ${css("--f-body")}`;g.textAlign="center";g.textBaseline="middle";g.fillText("氷",w/2,h*0.42);});
+          for(const sd of [1,-1])H.add(pmesh(new T3.PlaneGeometry(0.42,0.52),pm("lam",{map:ft,emissive:0x202020}),fx+0.22,b0+0.92,sd*0.004,0,sd>0?0:Math.PI,0));}}
+      G.add(H);}
     else{const sg=pm("basic",{map:ptex("menu:"+o.menu,512,128,(g,w,h)=>{g.fillStyle="#fff3d2";g.fillRect(0,0,w,h);g.fillStyle="#3a2414";g.font=`900 70px ${css("--f-body")}`;g.textAlign="center";g.textBaseline="middle";g.fillText(o.menu,w/2,h*0.54,w*0.9);}),color:0xeeeeee});
       G.add(pmesh(plzRBox(2.5,0.66,0.14,0.08),pm("lam",{color:o.belt}),xc,yt+0.6,0));for(const s of [-1,1])G.add(pmesh(new T3.PlaneGeometry(2.3,0.5),sg,xc,yt+0.6,s*0.075,0,s>0?0:Math.PI,0));}
     /* 立て看板（メニューの黒板）：上の端を留めて、下へハの字に開く。木の枠・上の留め具・開き止め（前は地面を支点にして V 字に開いていた 2026-12-17 州さん） */
@@ -6667,12 +6693,12 @@ const W3=(()=>{
       S.add(pmesh(new T3.CylinderGeometry(0.025,0.025,0.7,8),pm("lam",{color:0x8a8f96}),0,top,0,0,0,Math.PI/2));   /* 上の留め具 */
       {const yb=top-0.72,zz=Math.sin(ang)*0.72+0.025;for(const x of [-0.31,0.31])S.add(pmesh(new T3.BoxGeometry(0.015,0.015,zz*2),pm("lam",{color:0x5a5f66}),x,yb,0));}   /* 開き止め */
       G.add(S);}
-    {const hh=o.topper==="hotdog"?yt+0.46+0.6*o.dogScale:2.8;G.userData.hit=[[L+0.2,hh,W+0.3,xc+0.45,hh/2,0]];}return G;}
+    {const hh=o.topper==="hotdog"?yt+0.46+0.6*o.dogScale:o.topper!=="sign"?yt+0.5+0.7*o.dogScale:2.8;G.userData.hit=[[L+0.2,hh,W+0.3,xc+0.45,hh/2,0]];}return G;}
   /* 店の種類ごとの色・屋根の上・メニュー（shop で選ぶ。ここに無い値は defaults） */
   const PLZ_SHOPS={hotdog:{body:0xf2c14e,belt:0xd8392b,awn:["#d8392b","#fff6e8"],awnC:[0xd8392b,0xfff6e8],topper:"hotdog",menu:"ホットドッグ",menuLines:["ホットドッグ|400","チリドッグ|500","ポテト|300","ラムネ|200"]},
-    crepe:{body:0x7fd1b9,belt:0x2a6fc8,awn:["#2a6fc8","#fff6e8"],awnC:[0x2a6fc8,0xfff6e8],topper:"sign",menu:"クレープ",menuLines:["いちご|500","チョコ|450","バナナ|450","ラムネ|200"]},
-    karaage:{body:0xf28c8c,belt:0xf2c11e,awn:["#f2b31e","#fff6e8"],awnC:[0xf2b31e,0xfff6e8],topper:"sign",menu:"からあげ",menuLines:["からあげ|500","ポテト|300","ビール|700","ラムネ|200"]},
-    kakigori:{body:0x8ec5ff,belt:0xd8392b,awn:["#d8392b","#fff6e8"],awnC:[0xd8392b,0xfff6e8],topper:"sign",menu:"かき氷",menuLines:["いちご|300","メロン|300","ブルーハワイ|350","ラムネ|200"]}};
+    crepe:{body:0x7fd1b9,belt:0x2a6fc8,awn:["#2a6fc8","#fff6e8"],awnC:[0x2a6fc8,0xfff6e8],topper:"crepe",menu:"クレープ",menuLines:["いちご|500","チョコ|450","バナナ|450","ラムネ|200"]},
+    karaage:{body:0xf28c8c,belt:0xf2c11e,awn:["#f2b31e","#fff6e8"],awnC:[0xf2b31e,0xfff6e8],topper:"karaage",menu:"からあげ",menuLines:["からあげ|500","ポテト|300","ビール|700","ラムネ|200"]},
+    kakigori:{body:0x8ec5ff,belt:0xd8392b,awn:["#d8392b","#fff6e8"],awnC:[0xd8392b,0xfff6e8],topper:"kakigori",menu:"かき氷",menuLines:["いちご|300","メロン|300","ブルーハワイ|350","ラムネ|200"]}};
   plzTruck.defaults={shop:"hotdog",upper:0xfff4dc,length:5.6,width:2.15,dogScale:2,...PLZ_SHOPS.hotdog};plzTruck.presets={key:"shop",list:PLZ_SHOPS};
   plzTruck.label="キッチンカー";
   /* ---------- 野球ボールのモニュメント ---------- */
@@ -9943,7 +9969,7 @@ function render(dt){
   if(G.mode==="replay"&&W3.walk&&W3.walk.on){G._wkRes=true;try{wkClose();}catch(e){}}
   else if(G._wkRes&&G.mode!=="replay"){if(!WATCH||!inGame)G._wkRes=false;else if($("scrPause").hidden&&!paused){G._wkRes=false;try{wkOpen();}catch(e){}}}   /* タイムの一覧から開いた時は、一覧を閉じて試合に戻ってから歩き直す */
   ctx.clearRect(0,0,W,H);
-  ctx.save();ctx.font=`600 ${Math.round(Math.max(9,U*0.022))}px ${css("--f-body")}`;ctx.textAlign="right";ctx.textBaseline="bottom";ctx.fillStyle="rgba(230,236,248,.32)";ctx.fillText("v324",W-6,H-4);ctx.restore();   /* 版数（スクショでどの版か分かるように） */
+  ctx.save();ctx.font=`600 ${Math.round(Math.max(9,U*0.022))}px ${css("--f-body")}`;ctx.textAlign="right";ctx.textBaseline="bottom";ctx.fillStyle="rgba(230,236,248,.32)";ctx.fillText("v325",W-6,H-4);ctx.restore();   /* 版数（スクショでどの版か分かるように） */
   {const rb=$("replayBar");const want=G.mode!=="replay"||!!G._dbEndRep;   /* ダービーの結果の画面の後ろのリプレーは、操作のボタンを出さない */if(rb.hidden!==want)rb.hidden=want;const sk=$("repSkipBtn");if(sk.hidden!==want)sk.hidden=want;for(const id of ["repPauseBtn","repBackBtn","repShareBtn","repRptBtn"]){const e=$(id);const w2=id==="repRptBtn"?(want||!DB.debug||!(WATCH||rptFbOK())):want;if(e.hidden!==w2){e.hidden=w2;if(!w2&&id!=="repRptBtn"&&id!=="repShareBtn")repPauseMark();}}const bd=$("repBand");if(bd.hidden!==want)bd.hidden=want;const five=!$("repRptBtn").hidden;if(!bd.classList.contains("four"))bd.classList.add("four");if(bd.classList.contains("five")!==five)bd.classList.toggle("five",five);}   /* シェア（準備中）はいつも、報告はデバッグモードの時だけ一番上に */   /* 報告ボタンは、報告を作れる場面だけ */   /* リプレーのスキップは試合前と同じ右下のボタン */
   {const ib=$("introSkipBtn");const iw=!(inGame&&WATCH&&G.mode==="intro"&&G.intro&&G.intro.full);if(ib.hidden!==iw)ib.hidden=iw;}   /* 試合開始前の場面だけ「スキップ」 */
   {const vb=$("viewBar");const want=(W3.walk&&W3.walk.on)||!WATCH||G.mode==="replay"||G.mode==="over"||!inGame||(G.mode==="intro"&&!!G.intro&&!!G.intro.full)||vsMe()||!$("vsPitch").hidden||vsHoldCam();   /* CPU対戦：自分で打つ・投げる時は視点のボタンを出さない（打席の視点・投手の後ろに決まる。球種のボタンと重なる） */   /* 開始前の場面は視点が決まっているので出さない（右下は「スキップ」だけ） */if(vb.hidden!==want)vb.hidden=want;{const wb=$("walkBtn"),wh=!!(WATCH&&WATCH.vs)||(!(W3.walk&&W3.walk.on)&&(G.mode==="replay"||G.mode==="over"||(G.mode==="intro"&&!!G.intro&&!!G.intro.full)));   /* リプレー中・試合前の映像・試合後は歩けない（2026-12-08 州さん：リプレーの打球を捕りに行けていた） */if(wb.hidden!==wh)wb.hidden=wh;}}   /* CPU対戦では歩かない（2026-12-05 州さん：牽制の時などに「歩く」が出ていた） */
@@ -10485,11 +10511,11 @@ $("weScenes").addEventListener("click",e=>{const b=e.target.closest("button.scRo
    中身は JSON を deflate して base64 にしたもの（圧縮できない端末では、そのまま base64） */
 /* フリーバッティングの報告：打球の数字（速さ・角度・方向・打者）と、崩れた所・壊れたスコアボード。手元で同じ打球を計算し直して調べる（tools/report.js） */
 function rptFbOK(){const R=G.replay,r=R&&R.res;return !WATCH&&!!(r&&r.EV!=null&&r.LA!=null&&r.sp!=null);}
-async function rptFb(){const R=G.replay,r=R.res;const o={v:"v324",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,fb:{EV:r.EV,LA:r.LA,sp:r.sp,bat:r._bat||null,kind:r.kind,label:r.label,dist:r.dist,hitBoard:!!r.hitBoard,pens:(r.pens||[]).map(p=>p.what),hits:(r.hits||[]).map(p=>p.what)},view:R.view,zones:W3.zonesOut?W3.zonesOut():[],sb:W3.sbParts?W3.sbParts():[]};
+async function rptFb(){const R=G.replay,r=R.res;const o={v:"v325",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,fb:{EV:r.EV,LA:r.LA,sp:r.sp,bat:r._bat||null,kind:r.kind,label:r.label,dist:r.dist,hitBoard:!!r.hitBoard,pens:(r.pens||[]).map(p=>p.what),hits:(r.hits||[]).map(p=>p.what)},view:R.view,zones:W3.zonesOut?W3.zonesOut():[],sb:W3.sbParts?W3.sbParts():[]};
   const js=JSON.stringify(o);let code;
   try{const cs=new CompressionStream("deflate-raw");const buf=await new Response(new Blob([js]).stream().pipeThrough(cs)).arrayBuffer();let bin="";const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)bin+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));code="GBR1:"+btoa(bin);}
   catch(e){code="GBR0:"+btoa(unescape(encodeURIComponent(js)));}
-  return `限界突破ベースボール v324 の場面の報告\n場面：フリーバッティング ${r.label||r.kind||""}（飛距離 ${r.dist!=null?r.dist+"m":"-"}・打球角度 ${Math.round(r.LA)}°）\n視点：${R.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
+  return `限界突破ベースボール v325 の場面の報告\n場面：フリーバッティング ${r.label||r.kind||""}（飛距離 ${r.dist!=null?r.dist+"m":"-"}・打球角度 ${Math.round(r.LA)}°）\n視点：${R.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
 function rptPack(v,slim){   /* 報告用に詰める：rptUnpack（tools/report.js）と対になる */
   if(typeof v==="number")return Number.isInteger(v)?v:Math.round(v*1000)/1000;
   if(Array.isArray(v)){if(v.length>=6&&v.every(q=>q&&typeof q==="object"&&!Array.isArray(q))){const ks=Object.keys(v[0]);const kj=ks.join();if(ks.length>=2&&v.every(q=>Object.keys(q).join()===kj)){
@@ -10505,11 +10531,11 @@ async function rptText(){const W=WATCH,R=G.replay;if(!R)return null;if(rptFbOK()
   const {ids}=wsIds(W);const th=s.r&&s.r._sc?s.r._sc.thumb:null;if(th)s.r._sc.thumb=null;let sj;try{sj=wscSer(s,ids);}finally{if(th)s.r._sc.thumb=th;}
   /* 報告を短くする（2026-12-16 州さん：2万字で切れてコピーできなかった）：数字は小数3桁に丸め、打球の通り道のような同じ形の並びは列ごとに前との差だけを並べる（GBR2）。
      それでも1万字を超える時は、選手の成績（g・s）を省く。読む側は tools/report.js の rptUnpack */
-  const o={v:"v324",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,view:W.view,spd:W.spd,teams:rptPack(W.teams),sc:rptPack(JSON.parse(sj)),inn:W.inn,top:W.top,runs:W.runs,line:W.line,scenes:(W.scenes||[]).length};
+  const o={v:"v325",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,view:W.view,spd:W.spd,teams:rptPack(W.teams),sc:rptPack(JSON.parse(sj)),inn:W.inn,top:W.top,runs:W.runs,line:W.line,scenes:(W.scenes||[]).length};
   let code=await rptZip(JSON.stringify(o),"GBR2:");
   if(code.length>10000){o.teams=rptPack(W.teams,true);o.slim=1;code=await rptZip(JSON.stringify(o),"GBR2:");}
   const lab=`${s.inn}回${s.top?"表":"裏"} ${s.name||""} ${scLabel(s)}`;
-  return `限界突破ベースボール v324 の場面の報告\n場面：${lab}\n視点：${W.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
+  return `限界突破ベースボール v325 の場面の報告\n場面：${lab}\n視点：${W.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
 function rptShow(t){const d=document.createElement("div");d.className="rptBox";d.innerHTML=`<div><b>この場面の報告</b><span style="font-size:13px;opacity:.8">自動でコピーできませんでした。下の文字を長押しで全部選んでコピーしてください。</span><textarea readonly></textarea><button type="button" class="gbR">閉じる</button></div>`;d.querySelector("textarea").value=t;d.querySelector("button").onclick=()=>d.remove();document.body.appendChild(d);const ta=d.querySelector("textarea");ta.focus();ta.select();}
 $("repRptBtn").addEventListener("click",async()=>{const b=$("repRptBtn");const R=G.replay;const was=R&&R.paused;if(R)R.paused=true;   /* 作っている間は止めておく */
   let t=null;try{t=await rptText();}catch(e){t=null;}if(R&&!was)R.paused=false;if(!t){b.title="報告できませんでした";return;}DBG.lastRpt=t;   /* テスト用に最後の報告を残す */
