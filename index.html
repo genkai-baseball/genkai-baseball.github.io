@@ -2400,19 +2400,19 @@ const BOLT='<svg class="bolt" viewBox="0 0 24 24" role="img" aria-label="限界�
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 /* ---- エラーの記録：遊んでいる端末で起きたエラーを、直近50件までブラウザに残す（設定の「エラーの記録をコピー」で貼ってもらう） ---- */
 const ERR_KEY="genkai-errlog",ERR_MAX=50;
-const ERRLOG=(()=>{try{const a=JSON.parse(localStorage.getItem(ERR_KEY)||"[]");if(!Array.isArray(a))return [];const b=a.filter(e=>e&&e.v==="v322");if(b.length!==a.length)localStorage.setItem(ERR_KEY,JSON.stringify(b));return b;}catch(e){return [];}})();   /* 前の版のエラーは、新しい版を開いた時に消す（2026-12-08 州さん：「消す」ボタンをなくした代わり） */
+const ERRLOG=(()=>{try{const a=JSON.parse(localStorage.getItem(ERR_KEY)||"[]");if(!Array.isArray(a))return [];const b=a.filter(e=>e&&e.v==="v323");if(b.length!==a.length)localStorage.setItem(ERR_KEY,JSON.stringify(b));return b;}catch(e){return [];}})();   /* 前の版のエラーは、新しい版を開いた時に消す（2026-12-08 州さん：「消す」ボタンをなくした代わり） */
 let errUi=null;   /* 設定画面の表示を直す関数（画面ができてから入れる） */
 function errRec(kind,msg,stack){try{const m=String(msg||"").slice(0,300),s=String(stack||"").split("\n").slice(0,8).join("\n").slice(0,1200);
     let mode="";try{mode=typeof G!=="undefined"&&G?String(G.mode):"";}catch(e){}
     const last=ERRLOG[ERRLOG.length-1];
     let save=true;if(last&&last.m===m&&last.s===s){last.n=(last.n||1)+1;last.t2=new Date().toISOString();save=last.n<=3||last.n%60===0;}   /* 同じエラーが続いたら回数だけ数える（毎フレーム出るエラーで埋まらない） */
-    else{ERRLOG.push({t:new Date().toISOString(),v:"v322",k:kind,m,s,mode,n:1});while(ERRLOG.length>ERR_MAX)ERRLOG.shift();}
+    else{ERRLOG.push({t:new Date().toISOString(),v:"v323",k:kind,m,s,mode,n:1});while(ERRLOG.length>ERR_MAX)ERRLOG.shift();}
     if(save){try{localStorage.setItem(ERR_KEY,JSON.stringify(ERRLOG));}catch(e){}   /* 毎フレーム出るエラーで書き込み続けない */
     if(errUi)errUi();}}catch(e){}}
 window.addEventListener("error",e=>{if(e&&e.message)errRec("error",e.message,(e.error&&e.error.stack)||((e.filename||"")+":"+e.lineno+":"+e.colno));});
 window.addEventListener("unhandledrejection",e=>{const r=e&&e.reason;errRec("promise",r&&r.message||String(r),r&&r.stack);});
 {const ce=console.error.bind(console);console.error=(...a)=>{ce(...a);const x=a.find(v=>v&&v.stack);errRec("console",a.map(v=>v&&v.message||String(v)).join(" "),x&&x.stack);};}   /* 受け止めて画面には出さないエラー（3Dの準備に失敗など）も残す */
-function errText(){const h=[`限界突破ベースボール v322 のエラーの記録（${ERRLOG.length}件）`,`コピーした時刻：${new Date().toISOString()}`,`画面：${innerWidth}x${innerHeight}・倍率${devicePixelRatio||1}`,`端末：${navigator.userAgent}`,""];
+function errText(){const h=[`限界突破ベースボール v323 のエラーの記録（${ERRLOG.length}件）`,`コピーした時刻：${new Date().toISOString()}`,`画面：${innerWidth}x${innerHeight}・倍率${devicePixelRatio||1}`,`端末：${navigator.userAgent}`,""];
   ERRLOG.forEach((e,i)=>{h.push(`#${i+1} ${e.t}${e.n>1?`（${e.n}回・最後 ${e.t2}）`:""} ${e.v} ${e.k} 場面:${e.mode||"-"}`,e.m,e.s,"");});return h.join("\n");}
 /* 打球速度の表示用：打球の飛び方はそのまま、数字だけ実際の野球に近づける（250km/h以下は0.78倍、600km/hにかけて1倍へ） */
 const nf=n=>(n==null||n===""||isNaN(+n))?String(n??""):(+n).toLocaleString("ja-JP",{maximumFractionDigits:3});   /* 数字の3桁区切り（1,234） */
@@ -6508,7 +6508,7 @@ const W3=(()=>{
       if(BA.length){const bt=plzBannerTex();const m=bakeMerge(BA,new T3.MeshLambertMaterial({map:bt,emissiveMap:bt,emissive:0xffffff,emissiveIntensity:0.28,side:T3.DoubleSide}));m.userData.what="垂れ幕";G0.add(m);}
       if(gl.length)G0.add(plzPts(gl,gc,4.5));}
     /* 広場の真ん中の帯：モニュメント・キッチンカー・パラソルの席を順に（形は 13q-props） */
-    {const PL=[],dm=d0+18.4,TR=[{},{body:0x7fd1b9,belt:0x2a6fc8,awn:["#2a6fc8","#fff6e8"],awnC:[0x2a6fc8,0xfff6e8],topper:"sign",menu:"クレープ",menuLines:["いちご|500","チョコ|450","バナナ|450","ラムネ|200"]},{body:0xf28c8c,belt:0xf2c11e,awn:["#f2b31e","#fff6e8"],awnC:[0xf2b31e,0xfff6e8],topper:"sign",menu:"からあげ",menuLines:["からあげ|500","ポテト|300","ビール|700","ラムネ|200"]},{body:0x8ec5ff,belt:0xd8392b,topper:"sign",menu:"かき氷",menuLines:["いちご|300","メロン|300","ブルーハワイ|350","ラムネ|200"]}],TB=[[0xd8392b,0xfff6e8],[0x2a6fc8,0xfff6e8],[0xf2b31e,0xfff6e8]];let ty=0,mi=0;
+    {const PL=[],dm=d0+18.4,TR=[{shop:"hotdog"},{shop:"crepe"},{shop:"karaage"},{shop:"kakigori"}],TB=[[0xd8392b,0xfff6e8],[0x2a6fc8,0xfff6e8],[0xf2b31e,0xfff6e8]];let ty=0,mi=0;
       const table=(x,y,k)=>{PL.push([plzTable({c1:TB[k%3][0],c2:TB[k%3][1]}),x,y,plzRnd(k,60)*6]);shadow(x,y,1.5);};
       for(let sv=30;sv<totS-20;sv+=50){if(inGap(sv,9))continue;const p=atS(sv,dm),t=ty++%4;C.marks.push({t,x:p.x,y:p.y,nx:p.nx,ny:p.ny,tx:p.tx,ty:p.ty});
         const cxp=(u,v)=>[p.x+p.tx*u-p.nx*v,p.y+p.ty*u-p.ny*v];   /* u：外壁に沿う向き、v：外壁の側 */
@@ -6560,16 +6560,30 @@ const W3=(()=>{
   function plzChalkTex(lines){return ptex("chalk:"+lines.join("/"),256,320,(g,w,h)=>{g.fillStyle="#24302a";g.fillRect(0,0,w,h);g.strokeStyle="#b98a55";g.lineWidth=14;g.strokeRect(7,7,w-14,h-14);
       g.fillStyle="#fffbe8";g.textAlign="center";g.font=`900 40px ${css("--f-body")}`;g.fillText("MENU",w/2,62);g.font=`800 26px ${css("--f-body")}`;g.textAlign="left";
       lines.forEach((t,i)=>{const [a,b]=t.split("|");g.fillStyle=["#fffbe8","#ffe08a","#ffc2b8","#c8f0ff"][i%4];g.fillText(a,22,112+i*46);if(b){g.textAlign="right";g.fillText(b,w-22,112+i*46);g.textAlign="left";}});});}
-  function plzWelcomeTex(menu,top){return ptex("welcome:"+menu+top,256,320,(g,w,h)=>{g.fillStyle="#24302a";g.fillRect(0,0,w,h);g.strokeStyle="#b98a55";g.lineWidth=14;g.strokeRect(7,7,w-14,h-14);
+  /* 立て看板の「いらっしゃいませ」の面：店ごとの手描きの絵と、店の名前・代表の品（前は4台ともホットドッグの絵で、クレープ車に「いちご」と書いてあった 2026-12-17 州さん） */
+  function plzWelcomeTex(shop,menu,top){return ptex("welcome:"+shop+menu+top,256,320,(g,w,h)=>{g.fillStyle="#24302a";g.fillRect(0,0,w,h);g.strokeStyle="#b98a55";g.lineWidth=14;g.strokeRect(7,7,w-14,h-14);
       g.fillStyle="#fffbe8";g.textAlign="center";g.font=`900 30px ${css("--f-body")}`;g.fillText("いらっしゃいませ",w/2,58,w-36);
-      g.lineWidth=5;g.lineCap="round";g.lineJoin="round";const cx=w/2,cy=150;   /* 手描き風のホットドッグ */
-      g.strokeStyle="#f2c27a";g.beginPath();g.ellipse(cx,cy+12,78,26,0,0,Math.PI*2);g.stroke();g.strokeStyle="#ff8f7a";g.beginPath();g.ellipse(cx,cy,92,15,0,0,Math.PI*2);g.stroke();
-      g.strokeStyle="#ffe08a";g.beginPath();for(let i=0;i<=12;i++){const x=cx-66+i*11,y=cy-2+(i%2?6:-6);i?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();
-      g.fillStyle="#ffe08a";g.font=`800 30px ${css("--f-body")}`;const [a,b]=(top||menu).split("|");g.fillText(a,w/2,232,w-36);if(b){g.fillStyle="#fffbe8";g.fillText(b+"円",w/2,276);}});}
+      g.lineWidth=5;g.lineCap="round";g.lineJoin="round";const cx=w/2,cy=150,P=(c,f)=>{g.strokeStyle=c;g.beginPath();f();g.stroke();};
+      if(shop==="crepe"){P("#fffbe8",()=>{g.moveTo(cx-42,cy-22);g.lineTo(cx,cy+52);g.lineTo(cx+42,cy-22);});   /* 三角の包み紙 */
+        P("#f2c27a",()=>{g.moveTo(cx-46,cy-20);for(let i=0;i<=6;i++)g.quadraticCurveTo(cx-46+i*15.3-7,cy-38,cx-46+i*15.3,cy-24);});   /* 生地のふち */
+        P("#fffbe8",()=>{for(let i=0;i<3;i++){g.moveTo(cx-24+i*20+10,cy-38);g.arc(cx-24+i*20,cy-38,10,0,Math.PI*2);}});   /* クリーム */
+        for(const [x,y] of [[-26,-50],[14,-56],[30,-42]]){P("#ff6f6f",()=>{g.moveTo(x+cx-8,y+cy-4);g.quadraticCurveTo(x+cx,y+cy+16,x+cx+8,y+cy-4);g.closePath();});P("#8fd16a",()=>{g.moveTo(x+cx-5,y+cy-7);g.lineTo(x+cx+5,y+cy-7);});}}   /* いちご */
+      else if(shop==="karaage"){P("#ff8f7a",()=>{g.moveTo(cx-40,cy-6);g.lineTo(cx-30,cy+50);g.lineTo(cx+30,cy+50);g.lineTo(cx+40,cy-6);});   /* 紙カップ */
+        P("#fffbe8",()=>{g.moveTo(cx-36,cy+20);g.lineTo(cx+36,cy+20);});
+        P("#f2c27a",()=>{for(const [x,y,r] of [[-24,-14,15],[2,-18,16],[26,-12,14],[-10,-38,15],[16,-40,14]]){g.moveTo(cx+x+r,cy+y);for(let i=1;i<=10;i++){const a=i/10*Math.PI*2,q=r*(1+0.12*Math.sin(i*2.7));g.lineTo(cx+x+Math.cos(a)*q,cy+y+Math.sin(a)*q);}}});   /* からあげ */
+        P("#e0c89a",()=>{g.moveTo(cx+18,cy-30);g.lineTo(cx+58,cy-78);});}   /* 串 */
+      else if(shop==="kakigori"){P("#c8f0ff",()=>{g.moveTo(cx-38,cy+6);g.lineTo(cx-26,cy+52);g.lineTo(cx+26,cy+52);g.lineTo(cx+38,cy+6);g.closePath();});   /* カップ */
+        P("#fffbe8",()=>{g.moveTo(cx-44,cy+6);g.quadraticCurveTo(cx,cy-80,cx+44,cy+6);});   /* 山盛りの氷 */
+        P("#ff6f6f",()=>{g.moveTo(cx-26,cy-24);g.quadraticCurveTo(cx,cy-46,cx+26,cy-24);for(const x of [-16,4,20]){g.moveTo(cx+x,cy-28);g.lineTo(cx+x,cy-8);}});   /* 赤いシロップ */
+        P("#ffe08a",()=>{g.moveTo(cx+24,cy-6);g.lineTo(cx+56,cy-50);});}   /* スプーン */
+      else{P("#f2c27a",()=>g.ellipse(cx,cy+12,78,26,0,0,Math.PI*2));P("#ff8f7a",()=>g.ellipse(cx,cy,92,15,0,0,Math.PI*2));   /* 手描き風のホットドッグ */
+        P("#ffe08a",()=>{for(let i=0;i<=12;i++){const x=cx-66+i*11,y=cy-2+(i%2?6:-6);i?g.lineTo(x,y):g.moveTo(x,y);}});}
+      const [a,b]=(top||menu).split("|");g.fillStyle="#ffe08a";g.font=`800 32px ${css("--f-body")}`;g.fillText(menu,w/2,236,w-36);
+      if(b){g.fillStyle="#fffbe8";g.font=`800 24px ${css("--f-body")}`;g.fillText(a===menu?b+"円":a+"　"+b+"円",w/2,278,w-36);}});}
   function plzLanternTex(){return ptex("lantern",128,128,(g,w,h)=>{g.fillStyle="#e8402e";g.fillRect(0,0,w,h);g.fillStyle="rgba(0,0,0,0.18)";for(let y=6;y<h;y+=12)g.fillRect(0,y,w,2);g.fillStyle="#f5f0e6";g.font=`900 54px ${css("--f-body")}`;g.textAlign="center";g.textBaseline="middle";g.fillText("祭",w/2,h/2+2);});}
   const plzStripe=(a,b,n)=>ptex("stripe:"+a+b+n,256,32,(g,w,h)=>{for(let i=0;i<n;i++){g.fillStyle=i%2?b:a;g.fillRect(i*w/n,0,w/n+1,h);}});
   /* ---------- キッチンカー ---------- */
-  function plzTruck(o){o={...plzTruck.defaults,...(o||{})};const G=new T3.Group(),L=o.length,W=o.width,body=pm("lam",{color:o.body}),cream=pm("lam",{color:o.upper}),dark=pm("lam",{color:0x2a2c33}),chrome=pm("lam",{color:0xd9dde3}),wood=pm("lam",{color:0xc79560}),glass=pm("lam",{color:0x2e3e5c,emissive:0x0d1624});
+  function plzTruck(o){o=o||{};o={...plzTruck.defaults,...(PLZ_SHOPS[o.shop||plzTruck.defaults.shop]||{}),...o};const G=new T3.Group(),L=o.length,W=o.width,body=pm("lam",{color:o.body}),cream=pm("lam",{color:o.upper}),dark=pm("lam",{color:0x2a2c33}),chrome=pm("lam",{color:0xd9dde3}),wood=pm("lam",{color:0xc79560}),glass=pm("lam",{color:0x2e3e5c,emissive:0x0d1624});
     const y0=0.42,yb=1.42,yt=2.5,xc=-0.55;   /* 車体の床・塗り分けの線・屋根の下 */
     /* 車体（荷台）：下は色、上はクリーム。角は丸く */
     G.add(pmesh(plzRBox(L-1.3,yb-y0+0.1,W,0.22,3),body,xc,(y0+yb)/2,0));G.add(pmesh(plzRBox(L-1.3,yt-yb+0.1,W,0.22,3),cream,xc,(yb+yt)/2,0));
@@ -6591,7 +6605,19 @@ const W3=(()=>{
     G.add(pmesh(plzRBox(ww*0.8,0.08,0.06,0.02),pm("lam",{color:0x8a6040}),wx,wy0+0.42,wz+0.02));   /* 店の中の棚 */
     for(const [w,h,x,y] of [[ww+0.16,0.08,wx,wy1+0.04],[ww+0.16,0.08,wx,wy0-0.04],[0.08,wy1-wy0+0.16,wx-ww/2-0.04,(wy0+wy1)/2],[0.08,wy1-wy0+0.16,wx+ww/2+0.04,(wy0+wy1)/2]])G.add(pmesh(plzRBox(w,h,0.07,0.03),pm("lam",{color:0xffffff}),x,y,wz+0.03));
     G.add(pmesh(plzRBox(ww+0.3,0.07,0.42,0.03),wood,wx,wy0-0.06,wz+0.2));   /* カウンター板 */
-    for(const [x,c] of [[wx-ww*0.3,0xd8322a],[wx-ww*0.3+0.16,0xf2c11e]]){G.add(pmesh(plzLathe([[0,0],[0.05,0],[0.055,0.12],[0.04,0.17],[0.015,0.2],[0,0.21]],10),pm("lam",{color:c}),x,wy0-0.02,wz+0.22));}   /* ケチャップとマスタード */
+    {const cy=wy0-0.02,cz=wz+0.22,x0=wx-ww*0.3,bot=(x,c,k)=>{k=k||1;G.add(pmesh(plzLathe([[0,0],[0.05,0],[0.055,0.12*k],[0.04,0.17*k],[0.015,0.2*k],[0,0.21*k]],10),pm("lam",{color:c}),x,cy,cz));};
+      /* カウンターの小物は店ごと（前は4台ともケチャップとマスタードだった 2026-12-17 州さん） */
+      if(o.shop==="crepe"){G.add(pmesh(plzRBox(0.42,0.08,0.14,0.02),wood,x0+0.12,cy+0.04,cz));   /* クレープ立て */
+        for(let i=0;i<3;i++){const x=x0+i*0.13;G.add(pmesh(new T3.CylinderGeometry(0.065,0.006,0.26,10),pm("lam",{color:0xfff6e8}),x,cy+0.17,cz));   /* 三角の包み紙 */
+          G.add(pmesh(new T3.SphereGeometry(0.062,10,8,0,Math.PI*2,0,Math.PI/2),pm("lam",{color:0xf2d39a}),x,cy+0.3,cz));   /* 生地 */
+          G.add(pmesh(new T3.SphereGeometry(0.04,10,8),pm("lam",{color:0xfffdf6}),x,cy+0.34,cz));G.add(pmesh(new T3.SphereGeometry(0.024,8,6),pm("lam",{color:0xe23b3b}),x+0.02,cy+0.375,cz+0.012));}   /* クリームといちご */
+        bot(x0+0.48,0x5a3320);}   /* チョコソース */
+      else if(o.shop==="karaage"){for(const dx of [0,0.18]){const x=x0+dx;G.add(pmesh(new T3.CylinderGeometry(0.075,0.055,0.12,12,1,true),pm("lam",{map:plzStripe("#d8392b","#fff6e8",8),side:T3.DoubleSide}),x,cy+0.06,cz));   /* 紙カップ */
+          for(const [a,b,c] of [[0,0.12,0],[0.04,0.11,0.02],[-0.035,0.11,-0.02],[0.01,0.15,0.03],[-0.02,0.15,-0.01]]){const g=new T3.IcosahedronGeometry(0.035,1);G.add(pmesh(g,pm("lam",{color:0xc7782e,flatShading:true}),x+a,cy+b,cz+c));}}   /* からあげ */
+        G.add(pmesh(new T3.CylinderGeometry(0.08,0.06,0.02,14),pm("lam",{color:0xffffff}),x0+0.4,cy+0.01,cz));G.add(pmesh(new T3.SphereGeometry(0.04,8,6,0,Math.PI),pm("lam",{color:0xf6e04a}),x0+0.4,cy+0.03,cz,0,0,-Math.PI/2));}   /* レモンの小皿 */
+      else if(o.shop==="kakigori"){[0xd8322a,0x3fb54a,0x2a7fd8].forEach((c,i)=>bot(x0+i*0.12,c,1.3));   /* シロップの瓶 */
+        const x=x0+0.48;G.add(pmesh(new T3.CylinderGeometry(0.08,0.055,0.1,12),pm("lam",{color:0xc8f0ff}),x,cy+0.05,cz));G.add(pmesh(new T3.SphereGeometry(0.085,12,8,0,Math.PI*2,0,Math.PI/2),pm("lam",{color:0xfafdff}),x,cy+0.1,cz));G.add(pmesh(new T3.SphereGeometry(0.06,12,6,0,Math.PI*2,0,Math.PI/2.6),pm("lam",{color:0xe23b3b}),x,cy+0.128,cz));}   /* かき氷 */
+      else{bot(x0,0xd8322a);bot(x0+0.16,0xf2c11e);}}   /* ケチャップとマスタード */
     G.add(pmesh(plzRBox(0.2,0.12,0.14,0.02),pm("lam",{color:0xffffff}),wx+ww*0.32,wy0+0.04,wz+0.2));   /* 紙ナプキン */
     /* 屋根（ひさし）：上で留めて斜めに張り出す。ふちは波形の垂れ */
     {const aw=pm("lam",{map:plzStripe(o.awn[0],o.awn[1],10),side:T3.DoubleSide}),ad=0.95,tilt=0.42,P=new T3.Group();P.position.set(wx,wy1+0.12,wz+0.02);P.rotation.x=tilt;   /* 留めた所を中心に、外へ倒す */
@@ -6629,7 +6655,7 @@ const W3=(()=>{
     else{const sg=pm("basic",{map:ptex("menu:"+o.menu,512,128,(g,w,h)=>{g.fillStyle="#fff3d2";g.fillRect(0,0,w,h);g.fillStyle="#3a2414";g.font=`900 70px ${css("--f-body")}`;g.textAlign="center";g.textBaseline="middle";g.fillText(o.menu,w/2,h*0.54,w*0.9);}),color:0xeeeeee});
       G.add(pmesh(plzRBox(2.5,0.66,0.14,0.08),pm("lam",{color:o.belt}),xc,yt+0.6,0));for(const s of [-1,1])G.add(pmesh(new T3.PlaneGeometry(2.3,0.5),sg,xc,yt+0.6,s*0.075,0,s>0?0:Math.PI,0));}
     /* 立て看板（メニューの黒板）：上の端を留めて、下へハの字に開く。木の枠・上の留め具・開き止め（前は地面を支点にして V 字に開いていた 2026-12-17 州さん） */
-    {const S=new T3.Group();S.position.set(wx+ww/2+0.9,0,wz+1.4);S.rotation.y=Math.PI/2-0.22;   /* 面は車に沿って歩く人の向き（前後）、少し広場の側へ振る。車から 1.4m 離す（前は片面が車の方を向いて隠れていた 2026-12-17 州さん） */const ch=pm("lam",{map:plzChalkTex(o.menuLines),emissive:0x111111}),wel=pm("lam",{map:plzWelcomeTex(o.menu,o.menuLines[0]),emissive:0x111111}),fr=pm("lam",{color:0xb98a55}),top=0.96,len=1.0,ang=0.2;
+    {const S=new T3.Group();S.position.set(wx+ww/2+0.9,0,wz+1.4);S.rotation.y=Math.PI/2-0.22;   /* 面は車に沿って歩く人の向き（前後）、少し広場の側へ振る。車から 1.4m 離す（前は片面が車の方を向いて隠れていた 2026-12-17 州さん） */const ch=pm("lam",{map:plzChalkTex(o.menuLines),emissive:0x111111}),wel=pm("lam",{map:plzWelcomeTex(o.shop,o.menu,o.menuLines[0]),emissive:0x111111}),fr=pm("lam",{color:0xb98a55}),top=0.96,len=1.0,ang=0.2;
       for(const s of [-1,1]){const p=new T3.Group();p.position.set(0,top,0);p.rotation.x=s*ang;
         p.add(pmesh(new T3.BoxGeometry(0.56,0.74,0.02),pm("lam",{color:0x8a6440}),0,-0.46,s*0.025));   /* 板（裏と側面は木の色） */
         {const pl=new T3.Mesh(new T3.PlaneGeometry(0.54,0.72),s>0?ch:wel);pl.position.set(0,-0.46,s*0.025-s*0.0115);if(s>0)pl.rotation.y=Math.PI;p.add(pl);}   /* 絵は外側の面にだけ（前は箱の全部の面に貼っていて、裏から字が透けて見えた 2026-12-17 州さん）。片方はメニュー、もう片方は「いらっしゃいませ」 */
@@ -6640,7 +6666,12 @@ const W3=(()=>{
       {const yb=top-0.72,zz=Math.sin(ang)*0.72+0.025;for(const x of [-0.31,0.31])S.add(pmesh(new T3.BoxGeometry(0.015,0.015,zz*2),pm("lam",{color:0x5a5f66}),x,yb,0));}   /* 開き止め */
       G.add(S);}
     {const hh=o.topper==="hotdog"?yt+0.46+0.6*o.dogScale:2.8;G.userData.hit=[[L+0.2,hh,W+0.3,xc+0.45,hh/2,0]];}return G;}
-  plzTruck.defaults={body:0xf2c14e,upper:0xfff4dc,belt:0xd8392b,length:5.6,width:2.15,awn:["#d8392b","#fff6e8"],awnC:[0xd8392b,0xfff6e8],topper:"hotdog",dogScale:2,menu:"ホットドッグ",menuLines:["ホットドッグ|400","チリドッグ|500","ポテト|300","ラムネ|200"]};
+  /* 店の種類ごとの色・屋根の上・メニュー（shop で選ぶ。ここに無い値は defaults） */
+  const PLZ_SHOPS={hotdog:{body:0xf2c14e,belt:0xd8392b,awn:["#d8392b","#fff6e8"],awnC:[0xd8392b,0xfff6e8],topper:"hotdog",menu:"ホットドッグ",menuLines:["ホットドッグ|400","チリドッグ|500","ポテト|300","ラムネ|200"]},
+    crepe:{body:0x7fd1b9,belt:0x2a6fc8,awn:["#2a6fc8","#fff6e8"],awnC:[0x2a6fc8,0xfff6e8],topper:"sign",menu:"クレープ",menuLines:["いちご|500","チョコ|450","バナナ|450","ラムネ|200"]},
+    karaage:{body:0xf28c8c,belt:0xf2c11e,awn:["#f2b31e","#fff6e8"],awnC:[0xf2b31e,0xfff6e8],topper:"sign",menu:"からあげ",menuLines:["からあげ|500","ポテト|300","ビール|700","ラムネ|200"]},
+    kakigori:{body:0x8ec5ff,belt:0xd8392b,awn:["#d8392b","#fff6e8"],awnC:[0xd8392b,0xfff6e8],topper:"sign",menu:"かき氷",menuLines:["いちご|300","メロン|300","ブルーハワイ|350","ラムネ|200"]}};
+  plzTruck.defaults={shop:"hotdog",upper:0xfff4dc,length:5.6,width:2.15,dogScale:2,...PLZ_SHOPS.hotdog};plzTruck.presets={key:"shop",list:PLZ_SHOPS};
   plzTruck.label="キッチンカー";
   /* ---------- 野球ボールのモニュメント ---------- */
   function plzBall(o){o={...plzBall.defaults,...(o||{})};const G=new T3.Group(),navy=pm("lam",{color:o.base}),gold=pm("lam",{color:o.ring,emissive:0x2a1c00});
@@ -9896,7 +9927,7 @@ function render(dt){
   if(G.mode==="replay"&&W3.walk&&W3.walk.on){G._wkRes=true;try{wkClose();}catch(e){}}
   else if(G._wkRes&&G.mode!=="replay"){if(!WATCH||!inGame)G._wkRes=false;else if($("scrPause").hidden&&!paused){G._wkRes=false;try{wkOpen();}catch(e){}}}   /* タイムの一覧から開いた時は、一覧を閉じて試合に戻ってから歩き直す */
   ctx.clearRect(0,0,W,H);
-  ctx.save();ctx.font=`600 ${Math.round(Math.max(9,U*0.022))}px ${css("--f-body")}`;ctx.textAlign="right";ctx.textBaseline="bottom";ctx.fillStyle="rgba(230,236,248,.32)";ctx.fillText("v322",W-6,H-4);ctx.restore();   /* 版数（スクショでどの版か分かるように） */
+  ctx.save();ctx.font=`600 ${Math.round(Math.max(9,U*0.022))}px ${css("--f-body")}`;ctx.textAlign="right";ctx.textBaseline="bottom";ctx.fillStyle="rgba(230,236,248,.32)";ctx.fillText("v323",W-6,H-4);ctx.restore();   /* 版数（スクショでどの版か分かるように） */
   {const rb=$("replayBar");const want=G.mode!=="replay"||!!G._dbEndRep;   /* ダービーの結果の画面の後ろのリプレーは、操作のボタンを出さない */if(rb.hidden!==want)rb.hidden=want;const sk=$("repSkipBtn");if(sk.hidden!==want)sk.hidden=want;for(const id of ["repPauseBtn","repBackBtn","repShareBtn","repRptBtn"]){const e=$(id);const w2=id==="repRptBtn"?(want||!DB.debug||!(WATCH||rptFbOK())):want;if(e.hidden!==w2){e.hidden=w2;if(!w2&&id!=="repRptBtn"&&id!=="repShareBtn")repPauseMark();}}const bd=$("repBand");if(bd.hidden!==want)bd.hidden=want;const five=!$("repRptBtn").hidden;if(!bd.classList.contains("four"))bd.classList.add("four");if(bd.classList.contains("five")!==five)bd.classList.toggle("five",five);}   /* シェア（準備中）はいつも、報告はデバッグモードの時だけ一番上に */   /* 報告ボタンは、報告を作れる場面だけ */   /* リプレーのスキップは試合前と同じ右下のボタン */
   {const ib=$("introSkipBtn");const iw=!(inGame&&WATCH&&G.mode==="intro"&&G.intro&&G.intro.full);if(ib.hidden!==iw)ib.hidden=iw;}   /* 試合開始前の場面だけ「スキップ」 */
   {const vb=$("viewBar");const want=(W3.walk&&W3.walk.on)||!WATCH||G.mode==="replay"||G.mode==="over"||!inGame||(G.mode==="intro"&&!!G.intro&&!!G.intro.full)||vsMe()||!$("vsPitch").hidden||vsHoldCam();   /* CPU対戦：自分で打つ・投げる時は視点のボタンを出さない（打席の視点・投手の後ろに決まる。球種のボタンと重なる） */   /* 開始前の場面は視点が決まっているので出さない（右下は「スキップ」だけ） */if(vb.hidden!==want)vb.hidden=want;{const wb=$("walkBtn"),wh=!!(WATCH&&WATCH.vs)||(!(W3.walk&&W3.walk.on)&&(G.mode==="replay"||G.mode==="over"||(G.mode==="intro"&&!!G.intro&&!!G.intro.full)));   /* リプレー中・試合前の映像・試合後は歩けない（2026-12-08 州さん：リプレーの打球を捕りに行けていた） */if(wb.hidden!==wh)wb.hidden=wh;}}   /* CPU対戦では歩かない（2026-12-05 州さん：牽制の時などに「歩く」が出ていた） */
@@ -10438,11 +10469,11 @@ $("weScenes").addEventListener("click",e=>{const b=e.target.closest("button.scRo
    中身は JSON を deflate して base64 にしたもの（圧縮できない端末では、そのまま base64） */
 /* フリーバッティングの報告：打球の数字（速さ・角度・方向・打者）と、崩れた所・壊れたスコアボード。手元で同じ打球を計算し直して調べる（tools/report.js） */
 function rptFbOK(){const R=G.replay,r=R&&R.res;return !WATCH&&!!(r&&r.EV!=null&&r.LA!=null&&r.sp!=null);}
-async function rptFb(){const R=G.replay,r=R.res;const o={v:"v322",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,fb:{EV:r.EV,LA:r.LA,sp:r.sp,bat:r._bat||null,kind:r.kind,label:r.label,dist:r.dist,hitBoard:!!r.hitBoard,pens:(r.pens||[]).map(p=>p.what),hits:(r.hits||[]).map(p=>p.what)},view:R.view,zones:W3.zonesOut?W3.zonesOut():[],sb:W3.sbParts?W3.sbParts():[]};
+async function rptFb(){const R=G.replay,r=R.res;const o={v:"v323",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,fb:{EV:r.EV,LA:r.LA,sp:r.sp,bat:r._bat||null,kind:r.kind,label:r.label,dist:r.dist,hitBoard:!!r.hitBoard,pens:(r.pens||[]).map(p=>p.what),hits:(r.hits||[]).map(p=>p.what)},view:R.view,zones:W3.zonesOut?W3.zonesOut():[],sb:W3.sbParts?W3.sbParts():[]};
   const js=JSON.stringify(o);let code;
   try{const cs=new CompressionStream("deflate-raw");const buf=await new Response(new Blob([js]).stream().pipeThrough(cs)).arrayBuffer();let bin="";const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)bin+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));code="GBR1:"+btoa(bin);}
   catch(e){code="GBR0:"+btoa(unescape(encodeURIComponent(js)));}
-  return `限界突破ベースボール v322 の場面の報告\n場面：フリーバッティング ${r.label||r.kind||""}（飛距離 ${r.dist!=null?r.dist+"m":"-"}・打球角度 ${Math.round(r.LA)}°）\n視点：${R.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
+  return `限界突破ベースボール v323 の場面の報告\n場面：フリーバッティング ${r.label||r.kind||""}（飛距離 ${r.dist!=null?r.dist+"m":"-"}・打球角度 ${Math.round(r.LA)}°）\n視点：${R.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
 function rptPack(v,slim){   /* 報告用に詰める：rptUnpack（tools/report.js）と対になる */
   if(typeof v==="number")return Number.isInteger(v)?v:Math.round(v*1000)/1000;
   if(Array.isArray(v)){if(v.length>=6&&v.every(q=>q&&typeof q==="object"&&!Array.isArray(q))){const ks=Object.keys(v[0]);const kj=ks.join();if(ks.length>=2&&v.every(q=>Object.keys(q).join()===kj)){
@@ -10458,11 +10489,11 @@ async function rptText(){const W=WATCH,R=G.replay;if(!R)return null;if(rptFbOK()
   const {ids}=wsIds(W);const th=s.r&&s.r._sc?s.r._sc.thumb:null;if(th)s.r._sc.thumb=null;let sj;try{sj=wscSer(s,ids);}finally{if(th)s.r._sc.thumb=th;}
   /* 報告を短くする（2026-12-16 州さん：2万字で切れてコピーできなかった）：数字は小数3桁に丸め、打球の通り道のような同じ形の並びは列ごとに前との差だけを並べる（GBR2）。
      それでも1万字を超える時は、選手の成績（g・s）を省く。読む側は tools/report.js の rptUnpack */
-  const o={v:"v322",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,view:W.view,spd:W.spd,teams:rptPack(W.teams),sc:rptPack(JSON.parse(sj)),inn:W.inn,top:W.top,runs:W.runs,line:W.line,scenes:(W.scenes||[]).length};
+  const o={v:"v323",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,view:W.view,spd:W.spd,teams:rptPack(W.teams),sc:rptPack(JSON.parse(sj)),inn:W.inn,top:W.top,runs:W.runs,line:W.line,scenes:(W.scenes||[]).length};
   let code=await rptZip(JSON.stringify(o),"GBR2:");
   if(code.length>10000){o.teams=rptPack(W.teams,true);o.slim=1;code=await rptZip(JSON.stringify(o),"GBR2:");}
   const lab=`${s.inn}回${s.top?"表":"裏"} ${s.name||""} ${scLabel(s)}`;
-  return `限界突破ベースボール v322 の場面の報告\n場面：${lab}\n視点：${W.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
+  return `限界突破ベースボール v323 の場面の報告\n場面：${lab}\n視点：${W.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
 function rptShow(t){const d=document.createElement("div");d.className="rptBox";d.innerHTML=`<div><b>この場面の報告</b><span style="font-size:13px;opacity:.8">自動でコピーできませんでした。下の文字を長押しで全部選んでコピーしてください。</span><textarea readonly></textarea><button type="button" class="gbR">閉じる</button></div>`;d.querySelector("textarea").value=t;d.querySelector("button").onclick=()=>d.remove();document.body.appendChild(d);const ta=d.querySelector("textarea");ta.focus();ta.select();}
 $("repRptBtn").addEventListener("click",async()=>{const b=$("repRptBtn");const R=G.replay;const was=R&&R.paused;if(R)R.paused=true;   /* 作っている間は止めておく */
   let t=null;try{t=await rptText();}catch(e){t=null;}if(R&&!was)R.paused=false;if(!t){b.title="報告できませんでした";return;}DBG.lastRpt=t;   /* テスト用に最後の報告を残す */
