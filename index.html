@@ -2400,19 +2400,19 @@ const BOLT='<svg class="bolt" viewBox="0 0 24 24" role="img" aria-label="限界�
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 /* ---- エラーの記録：遊んでいる端末で起きたエラーを、直近50件までブラウザに残す（設定の「エラーの記録をコピー」で貼ってもらう） ---- */
 const ERR_KEY="genkai-errlog",ERR_MAX=50;
-const ERRLOG=(()=>{try{const a=JSON.parse(localStorage.getItem(ERR_KEY)||"[]");if(!Array.isArray(a))return [];const b=a.filter(e=>e&&e.v==="v321");if(b.length!==a.length)localStorage.setItem(ERR_KEY,JSON.stringify(b));return b;}catch(e){return [];}})();   /* 前の版のエラーは、新しい版を開いた時に消す（2026-12-08 州さん：「消す」ボタンをなくした代わり） */
+const ERRLOG=(()=>{try{const a=JSON.parse(localStorage.getItem(ERR_KEY)||"[]");if(!Array.isArray(a))return [];const b=a.filter(e=>e&&e.v==="v322");if(b.length!==a.length)localStorage.setItem(ERR_KEY,JSON.stringify(b));return b;}catch(e){return [];}})();   /* 前の版のエラーは、新しい版を開いた時に消す（2026-12-08 州さん：「消す」ボタンをなくした代わり） */
 let errUi=null;   /* 設定画面の表示を直す関数（画面ができてから入れる） */
 function errRec(kind,msg,stack){try{const m=String(msg||"").slice(0,300),s=String(stack||"").split("\n").slice(0,8).join("\n").slice(0,1200);
     let mode="";try{mode=typeof G!=="undefined"&&G?String(G.mode):"";}catch(e){}
     const last=ERRLOG[ERRLOG.length-1];
     let save=true;if(last&&last.m===m&&last.s===s){last.n=(last.n||1)+1;last.t2=new Date().toISOString();save=last.n<=3||last.n%60===0;}   /* 同じエラーが続いたら回数だけ数える（毎フレーム出るエラーで埋まらない） */
-    else{ERRLOG.push({t:new Date().toISOString(),v:"v321",k:kind,m,s,mode,n:1});while(ERRLOG.length>ERR_MAX)ERRLOG.shift();}
+    else{ERRLOG.push({t:new Date().toISOString(),v:"v322",k:kind,m,s,mode,n:1});while(ERRLOG.length>ERR_MAX)ERRLOG.shift();}
     if(save){try{localStorage.setItem(ERR_KEY,JSON.stringify(ERRLOG));}catch(e){}   /* 毎フレーム出るエラーで書き込み続けない */
     if(errUi)errUi();}}catch(e){}}
 window.addEventListener("error",e=>{if(e&&e.message)errRec("error",e.message,(e.error&&e.error.stack)||((e.filename||"")+":"+e.lineno+":"+e.colno));});
 window.addEventListener("unhandledrejection",e=>{const r=e&&e.reason;errRec("promise",r&&r.message||String(r),r&&r.stack);});
 {const ce=console.error.bind(console);console.error=(...a)=>{ce(...a);const x=a.find(v=>v&&v.stack);errRec("console",a.map(v=>v&&v.message||String(v)).join(" "),x&&x.stack);};}   /* 受け止めて画面には出さないエラー（3Dの準備に失敗など）も残す */
-function errText(){const h=[`限界突破ベースボール v321 のエラーの記録（${ERRLOG.length}件）`,`コピーした時刻：${new Date().toISOString()}`,`画面：${innerWidth}x${innerHeight}・倍率${devicePixelRatio||1}`,`端末：${navigator.userAgent}`,""];
+function errText(){const h=[`限界突破ベースボール v322 のエラーの記録（${ERRLOG.length}件）`,`コピーした時刻：${new Date().toISOString()}`,`画面：${innerWidth}x${innerHeight}・倍率${devicePixelRatio||1}`,`端末：${navigator.userAgent}`,""];
   ERRLOG.forEach((e,i)=>{h.push(`#${i+1} ${e.t}${e.n>1?`（${e.n}回・最後 ${e.t2}）`:""} ${e.v} ${e.k} 場面:${e.mode||"-"}`,e.m,e.s,"");});return h.join("\n");}
 /* 打球速度の表示用：打球の飛び方はそのまま、数字だけ実際の野球に近づける（250km/h以下は0.78倍、600km/hにかけて1倍へ） */
 const nf=n=>(n==null||n===""||isNaN(+n))?String(n??""):(+n).toLocaleString("ja-JP",{maximumFractionDigits:3});   /* 数字の3桁区切り（1,234） */
@@ -6711,48 +6711,35 @@ const W3=(()=>{
         for(const [ox,oy] of [[0,0],[w,0],[-w,0],[0,h],[0,-h]]){g.beginPath();g.ellipse(x+ox,y+oy,r,r*0.62,a,0,Math.PI*2);g.fill();}}
       for(let m=0;m<160;m++){const x=plzRnd(m,75)*w,y=plzRnd(m,76)*h;g.fillStyle="rgba(60,90,50,0.18)";g.beginPath();g.arc(x,y,2.2,0,Math.PI*2);g.fill();}},{repeat:true});}
   function plzSoilTex(){return ptex("soil",128,128,(g,w,h)=>{g.fillStyle="#6a4a34";g.fillRect(0,0,w,h);for(let m=0;m<900;m++){g.fillStyle=plzRnd(m,80)<0.5?"rgba(40,24,14,0.35)":"rgba(150,110,80,0.3)";g.fillRect(plzRnd(m,81)*w,plzRnd(m,82)*h,2,2);}});}
-  /* 広場の木（2026-12-17 州さん：「ポリゴンっぽくて愛着がわかない」）
-     葉はなめらかな球に小さな葉の模様を貼り、重なる奥と下を暗く・上と外を明るくしてふくらみを出す。幹は短く太く少し曲げ、頭でっかちに。
-     つやのある木の実を3〜4個。鉢はテラコッタにふちの帯。形は shape で A ぷっくり丸／B 雲のモコモコ／C 三角の針葉樹 */
+  /* ローポリの塊：面の粗い多面体の頂点を少し不ぞろいにゆがめる（同じ場所の頂点は同じだけ動かすので、すき間はできない） */
+  function plzLowBlob(sx,sy,sz,seed,detail){const g=new T3.IcosahedronGeometry(1,detail==null?1:detail),pa=g.attributes.position;
+    for(let v=0;v<pa.count;v++){const x=pa.getX(v),y=pa.getY(v),z=pa.getZ(v),h=plzRnd(seed*7+Math.round(x*97)+Math.round(y*89)*131+Math.round(z*83)*17,3),k=0.88+h*0.24;pa.setXYZ(v,x*k*sx,y*k*sy,z*k*sz);}
+    g.computeVertexNormals();return g;}
+  /* 太さの変わる角柱（a から b へ）。枝に使う */
+  function plzLimb(a,b,r0,r1,mat){const d=new T3.Vector3().subVectors(b,a),L=d.length(),g=new T3.CylinderGeometry(r1,r0,L,6),m=new T3.Mesh(g,mat);m.position.copy(a).addScaledVector(d,0.5);m.quaternion.setFromUnitVectors(new T3.Vector3(0,1,0),d.normalize());return m;}
+  /* 広場の木：ローポリ（2026-12-17 州さん：参考はローポリの木。模様や実をやめ、無地の三角の面の明暗だけで見せる）
+     葉は大きめの塊3〜4個を少しつぶして横長・斜めにまとめ、明るいライムグリーン。幹は角柱で、途中から太めのY字の枝が葉の塊の中まで伸びる。
+     形は shape で A 広葉樹／C 針葉樹。鉢はテラコッタにクリームのふちの帯 */
   function plzTree(o){o={...plzTree.defaults,...(o||{})};const G=new T3.Group(),s=o.seed,R=(k)=>plzRnd(s,k);
-    /* 鉢と土 */
     G.add(new T3.Mesh(plzLathe([[0,0],[1.28,0],[1.36,0.56],[1.24,0.56],[1.18,0.6],[0,0.6]],28),pm("lam",{color:o.pot})));
     G.add(new T3.Mesh(plzLathe([[1.22,0.54],[1.42,0.54],[1.44,0.6],[1.42,0.76],[1.22,0.76],[1.16,0.7]],28),pm("lam",{color:o.rim})));   /* ふちの帯 */
     {const g=new T3.CircleGeometry(1.2,28);g.rotateX(-Math.PI/2);G.add(pmesh(g,pm("lam",{map:plzSoilTex()}),0,0.68,0));}
-    const y0=0.68,th=o.trunk,bark=pm("lam",{color:0x7a5536}),bend=(R(1)-0.5)*0.5,bendA=R(2)*6;
-    /* 幹：短く太く、上へ行くほど少し曲がる */
-    {const g=plzLathe([[0,0],[0.34,0],[0.26,0.1],[0.21,0.3],[0.18,th*0.6],[0.15,th+0.3],[0,th+0.3]],12),pa=g.attributes.position;for(let v=0;v<pa.count;v++){const t=Math.max(0,pa.getY(v))/th,b=bend*t*t;pa.setX(v,pa.getX(v)+Math.cos(bendA)*b);pa.setZ(v,pa.getZ(v)+Math.sin(bendA)*b);}g.computeVertexNormals();G.add(pmesh(g,bark,0,y0,0));}
-    const tx=Math.cos(bendA)*bend,tz=Math.sin(bendA)*bend,cy=y0+th+0.85,C=new T3.Vector3(tx,cy,tz);
-    /* 葉の塊 [x,y,z,半径] */
-    const L=[];
-    if(o.shape==="B"){for(let k=0;k<3;k++)L.push([tx+(k-1)*0.95,cy+(k===1?0.25:0),tz+(R(3+k)-0.5)*0.3,0.82+(k===1?0.12:0)]);for(let k=0;k<4;k++){const a=k/4*Math.PI*2+0.4;L.push([tx+Math.cos(a)*1.1,cy-0.3+R(8+k)*0.2,tz+Math.sin(a)*0.75,0.55+R(12+k)*0.12]);}}
-    else if(o.shape==="A"){L.push([tx,cy,tz,1.12]);for(let k=0;k<5;k++){const a=k/5*Math.PI*2+R(3)*6,el=0.25+R(4+k)*0.35,rr=1.0;L.push([tx+Math.cos(a)*Math.cos(el)*rr,cy+Math.sin(el)*rr*0.8,tz+Math.sin(a)*Math.cos(el)*rr,0.6+R(10+k)*0.12]);}L.push([tx,cy+0.95,tz,0.55]);}
-    const cD=plzCol(o.dark),cL=plzCol(o.light),leaf=pm("lam",{map:plzLeafTex(),vertexColors:true}),n=new T3.Vector3(),d=new T3.Vector3(),P=new T3.Vector3();
-    const paint=(g,x,y,z,yMin,yMax)=>{const pa=g.attributes.position,na=g.attributes.normal,ca=new Float32Array(pa.count*3);
-      for(let v=0;v<pa.count;v++){P.set(pa.getX(v)+x,pa.getY(v)+y,pa.getZ(v)+z);n.set(na.getX(v),na.getY(v),na.getZ(v));d.copy(P).sub(C).normalize();
-        const ao=0.5+0.5*clamp((n.dot(d)+0.25)/1.25,0,1),hy=clamp((P.y-yMin)/Math.max(0.01,yMax-yMin),0,1),c=cD.clone().lerp(cL,0.1+hy*0.8);const k=ao*(0.85+0.25*clamp(n.y*0.5+0.5,0,1));ca[v*3]=c.r*k;ca[v*3+1]=c.g*k;ca[v*3+2]=c.b*k;}
-      g.setAttribute("color",new T3.BufferAttribute(ca,3));};
-    const fruits=[];
-    if(o.shape==="C"){   /* 三角の針葉樹：なめらかな円錐を3段 */
-      const tiers=[[1.25,1.3,cy-0.55],[1.0,1.15,cy+0.2],[0.72,1.0,cy+0.9]];
-      tiers.forEach(([r,h,y],k)=>{const g=new T3.ConeGeometry(r,h,24,3);const uv=g.attributes.uv;for(let v=0;v<uv.count;v++)uv.setXY(v,uv.getX(v)*4,uv.getY(v)*1.5);paint(g,tx,y,tz,cy-1.2,cy+1.4);G.add(pmesh(g,leaf,tx,y,tz));
-        for(let q=0;q<(k<2?2:0);q++){const a=R(60+k*3+q)*6;fruits.push([tx+Math.cos(a)*r*0.82,y-h*0.38,tz+Math.sin(a)*r*0.82]);}});}
-    else{const ys=L.map(c=>c[1]),yMin=Math.min(...ys)-0.6,yMax=Math.max(...ys)+0.6;
-      L.forEach(([x,y,z,r],j)=>{const g=new T3.SphereGeometry(r,20,14);g.rotateX(0.9+R(30+j)*1.4);g.rotateY(R(36+j)*6);g.scale(1,0.92,1);const uv=g.attributes.uv;for(let v=0;v<uv.count;v++)uv.setXY(v,uv.getX(v)*Math.max(2,Math.round(r*4)),uv.getY(v)*Math.max(1,Math.round(r*2)));
-        paint(g,x,y,z,yMin,yMax);G.add(pmesh(g,leaf,x,y,z));});
-      /* 木の実：外側の塊の表面に */
-      const outer=L.slice(1).filter(c=>Math.hypot(c[0]-tx,c[2]-tz)>0.3);for(let k=0;k<o.fruits&&outer.length;k++){const c=outer[k%outer.length],D=new T3.Vector3(c[0]-tx+(R(51+k)-0.5)*0.5,(c[1]-cy)*0.6-0.1,c[2]-tz+(R(55+k)-0.5)*0.5).normalize();fruits.push([c[0]+D.x*c[3]*0.96,c[1]+D.y*c[3]*0.88,c[2]+D.z*c[3]*0.96]);}}   /* 外側の塊の、外を向いた面に（ほかの塊に埋もれない） */
-    {const FC={red:[0xd8322a,0x2a0a06],orange:[0xf28a1e,0x2a1200],flower:[0xfff6e8,0x2a2620]}[o.fruit]||[0xd8322a,0x2a0a06];
-      for(const [x,y,z] of fruits){if(o.fruit==="flower"){for(let q=0;q<5;q++){const a=q/5*Math.PI*2;G.add(pmesh(new T3.SphereGeometry(0.055,8,6),pm("lam",{color:FC[0],emissive:FC[1]}),x+Math.cos(a)*0.07,y,z+Math.sin(a)*0.07));}G.add(pmesh(new T3.SphereGeometry(0.045,8,6),pm("lam",{color:0xf2c11e}),x,y+0.02,z));}
-        else{G.add(pmesh(new T3.SphereGeometry(0.11,14,10),pm("std",{color:FC[0],emissive:FC[1],roughness:0.32,metalness:0}),x,y,z));G.add(pmesh(new T3.CylinderGeometry(0.012,0.012,0.08,4),pm("lam",{color:0x5a3a20}),x,y+0.13,z));G.add(pmesh(new T3.SphereGeometry(0.03,6,4),pm("basic",{color:0xffffff}),x-0.04,y+0.05,z+0.04));}}}   /* つやの白い点 */
-    /* 鉢の土：丸い草・小さな花・小石 */
-    {const grass=pm("lam",{color:0x5aa548}),stone=pm("lam",{color:0xb9b2a6,flatShading:true}),stem=pm("lam",{color:0x3f7f3a});
-      for(let k=0;k<3;k++){const a=k*2.1+R(40)*6,d2=0.6+R(41+k)*0.3,g=new T3.SphereGeometry(0.15,10,8);g.scale(1,0.65,1);G.add(pmesh(g,grass,Math.cos(a)*d2,y0+0.05,Math.sin(a)*d2));}
-      for(let k=0;k<3;k++){const a=k*2.1+1.0+R(44)*6,d2=0.5+R(45+k)*0.4,x=Math.cos(a)*d2,z=Math.sin(a)*d2;G.add(pmesh(new T3.CylinderGeometry(0.012,0.012,0.2,4),stem,x,y0+0.1,z));
-        G.add(pmesh(new T3.SphereGeometry(0.06,8,6),pm("lam",{color:k%2?0xfff6e8:0xf2c11e,emissive:0x1a1408}),x,y0+0.22,z));}
-      for(let k=0;k<2;k++){const a=k*3.1+2.2+R(48)*6,d2=0.75+R(49+k)*0.25;G.add(pmesh(new T3.DodecahedronGeometry(0.09+R(51+k)*0.04,0),stone,Math.cos(a)*d2,y0+0.05,Math.sin(a)*d2));}}
+    const y0=0.68,bark=pm("lam",{color:o.bark,flatShading:true}),cD=plzCol(o.dark),cL=plzCol(o.light),leafM=f=>{const c=cD.clone().lerp(cL,f);return pm("lam",{color:(Math.round(clamp(c.r,0,1)**(1/2.2)*255)<<16)|(Math.round(clamp(c.g,0,1)**(1/2.2)*255)<<8)|Math.round(clamp(c.b,0,1)**(1/2.2)*255),flatShading:true});};
+    const V=(x,y,z)=>new T3.Vector3(x,y,z),rot=R(1)*6,rv=(x,y,z)=>{const c=Math.cos(rot),sn=Math.sin(rot);return V(x*c-z*sn,y,x*sn+z*c);};
+    if(o.shape==="C"){   /* 針葉樹：短い幹に、ゆがんだ円錐を3段 */
+      G.add(new T3.Mesh(plzLathe([[0,0],[0.26,0],[0.2,0.12],[0.15,0.9],[0,0.9]],6),bark).translateY(y0));
+      [[1.3,1.5,y0+1.3,0.15],[1.0,1.3,y0+2.1,0.5],[0.66,1.1,y0+2.85,0.85]].forEach(([r,h,y,f],k)=>{const g=new T3.ConeGeometry(r,h,7,1),pa=g.attributes.position;
+        for(let v=0;v<pa.count;v++){const hh=plzRnd(s*13+k*7+Math.round(pa.getX(v)*50)+Math.round(pa.getZ(v)*50)*77+Math.round(pa.getY(v)*50)*31,5),q=0.9+hh*0.2;if(pa.getY(v)<h/2-1e-3)pa.setXYZ(v,pa.getX(v)*q,pa.getY(v),pa.getZ(v)*q);}
+        g.rotateY(rot+k);g.computeVertexNormals();G.add(pmesh(g,leafM(f),0,y,0));});}
+    else{   /* 広葉樹 */
+      const F=V(0,y0+o.trunk,0);G.add(new T3.Mesh(plzLathe([[0,0],[0.33,0],[0.25,0.12],[0.2,0.4],[0.17,o.trunk],[0,o.trunk]],6),bark).translateY(y0));   /* 幹（6角の角柱、根もとが広がる） */
+      const cy=F.y+1.45,B=[[rv(-0.62,cy+0.18,0.12),[1.12,0.82,1.0],0.55],[rv(0.7,cy-0.02,-0.14),[1.02,0.76,0.92],0.85],[rv(0.05,cy+0.38,-0.68),[0.86,0.66,0.8],1.0]];   /* 葉は幹の分かれ目より上に浮かせて、Y字の枝を見せる */
+      if(o.clumps>3)B.push([rv(0.2,cy-0.28,0.66),[0.68,0.52,0.64],0.25]);
+      B.forEach(([c,[sx,sy,sz],f],k)=>{const g=plzLowBlob(sx,sy,sz,s*5+k);g.rotateY(R(20+k)*6);g.rotateZ((R(25+k)-0.5)*0.4);G.add(pmesh(g,leafM(f),c.x,c.y,c.z));
+        const end=c.clone().lerp(F,0.22),K=F.clone().lerp(end,0.45);K.y+=0.12;K.x+=(c.x-F.x)*0.12;K.z+=(c.z-F.z)*0.12;   /* カクッと曲がる枝 */
+        G.add(plzLimb(F,K,0.16,0.11,bark));G.add(plzLimb(K,end,0.11,0.06,bark));});}
     G.userData.hit=[[2.8,0.8,2.8,0,0.4,0]];return G;}
-  plzTree.defaults={seed:1,shape:"A",trunk:1.3,fruits:4,fruit:"red",dark:0x2f6b34,light:0x9ccf5e,pot:0xc8714a,rim:0xf0e2c8};plzTree.label="広場の木";
+  plzTree.defaults={seed:1,shape:"A",trunk:1.0,clumps:4,dark:0x4ea846,light:0x9be05a,bark:0x6e4630,pot:0xc8714a,rim:0xf0e2c8};plzTree.label="広場の木";
   /* カタログに並べる物（街灯の並びは、間の飾りを A/B/C で比べる） */
   function plzLampRow(o){o={...plzLampRow.defaults,...(o||{})};const G=new T3.Group(),D=o.gap;G.userData.glows=[];
     for(let i=0;i<3;i++){const L=plzLamp({banner:o.deco==="B"});L.position.set((i-1)*D,0,0);L.rotation.y=Math.PI/2;G.add(L);for(const g of L.userData.glows)G.userData.glows.push([g[2]+(i-1)*D,g[1],-g[0],g[3],g[4]]);}
@@ -9909,7 +9896,7 @@ function render(dt){
   if(G.mode==="replay"&&W3.walk&&W3.walk.on){G._wkRes=true;try{wkClose();}catch(e){}}
   else if(G._wkRes&&G.mode!=="replay"){if(!WATCH||!inGame)G._wkRes=false;else if($("scrPause").hidden&&!paused){G._wkRes=false;try{wkOpen();}catch(e){}}}   /* タイムの一覧から開いた時は、一覧を閉じて試合に戻ってから歩き直す */
   ctx.clearRect(0,0,W,H);
-  ctx.save();ctx.font=`600 ${Math.round(Math.max(9,U*0.022))}px ${css("--f-body")}`;ctx.textAlign="right";ctx.textBaseline="bottom";ctx.fillStyle="rgba(230,236,248,.32)";ctx.fillText("v321",W-6,H-4);ctx.restore();   /* 版数（スクショでどの版か分かるように） */
+  ctx.save();ctx.font=`600 ${Math.round(Math.max(9,U*0.022))}px ${css("--f-body")}`;ctx.textAlign="right";ctx.textBaseline="bottom";ctx.fillStyle="rgba(230,236,248,.32)";ctx.fillText("v322",W-6,H-4);ctx.restore();   /* 版数（スクショでどの版か分かるように） */
   {const rb=$("replayBar");const want=G.mode!=="replay"||!!G._dbEndRep;   /* ダービーの結果の画面の後ろのリプレーは、操作のボタンを出さない */if(rb.hidden!==want)rb.hidden=want;const sk=$("repSkipBtn");if(sk.hidden!==want)sk.hidden=want;for(const id of ["repPauseBtn","repBackBtn","repShareBtn","repRptBtn"]){const e=$(id);const w2=id==="repRptBtn"?(want||!DB.debug||!(WATCH||rptFbOK())):want;if(e.hidden!==w2){e.hidden=w2;if(!w2&&id!=="repRptBtn"&&id!=="repShareBtn")repPauseMark();}}const bd=$("repBand");if(bd.hidden!==want)bd.hidden=want;const five=!$("repRptBtn").hidden;if(!bd.classList.contains("four"))bd.classList.add("four");if(bd.classList.contains("five")!==five)bd.classList.toggle("five",five);}   /* シェア（準備中）はいつも、報告はデバッグモードの時だけ一番上に */   /* 報告ボタンは、報告を作れる場面だけ */   /* リプレーのスキップは試合前と同じ右下のボタン */
   {const ib=$("introSkipBtn");const iw=!(inGame&&WATCH&&G.mode==="intro"&&G.intro&&G.intro.full);if(ib.hidden!==iw)ib.hidden=iw;}   /* 試合開始前の場面だけ「スキップ」 */
   {const vb=$("viewBar");const want=(W3.walk&&W3.walk.on)||!WATCH||G.mode==="replay"||G.mode==="over"||!inGame||(G.mode==="intro"&&!!G.intro&&!!G.intro.full)||vsMe()||!$("vsPitch").hidden||vsHoldCam();   /* CPU対戦：自分で打つ・投げる時は視点のボタンを出さない（打席の視点・投手の後ろに決まる。球種のボタンと重なる） */   /* 開始前の場面は視点が決まっているので出さない（右下は「スキップ」だけ） */if(vb.hidden!==want)vb.hidden=want;{const wb=$("walkBtn"),wh=!!(WATCH&&WATCH.vs)||(!(W3.walk&&W3.walk.on)&&(G.mode==="replay"||G.mode==="over"||(G.mode==="intro"&&!!G.intro&&!!G.intro.full)));   /* リプレー中・試合前の映像・試合後は歩けない（2026-12-08 州さん：リプレーの打球を捕りに行けていた） */if(wb.hidden!==wh)wb.hidden=wh;}}   /* CPU対戦では歩かない（2026-12-05 州さん：牽制の時などに「歩く」が出ていた） */
@@ -10451,11 +10438,11 @@ $("weScenes").addEventListener("click",e=>{const b=e.target.closest("button.scRo
    中身は JSON を deflate して base64 にしたもの（圧縮できない端末では、そのまま base64） */
 /* フリーバッティングの報告：打球の数字（速さ・角度・方向・打者）と、崩れた所・壊れたスコアボード。手元で同じ打球を計算し直して調べる（tools/report.js） */
 function rptFbOK(){const R=G.replay,r=R&&R.res;return !WATCH&&!!(r&&r.EV!=null&&r.LA!=null&&r.sp!=null);}
-async function rptFb(){const R=G.replay,r=R.res;const o={v:"v321",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,fb:{EV:r.EV,LA:r.LA,sp:r.sp,bat:r._bat||null,kind:r.kind,label:r.label,dist:r.dist,hitBoard:!!r.hitBoard,pens:(r.pens||[]).map(p=>p.what),hits:(r.hits||[]).map(p=>p.what)},view:R.view,zones:W3.zonesOut?W3.zonesOut():[],sb:W3.sbParts?W3.sbParts():[]};
+async function rptFb(){const R=G.replay,r=R.res;const o={v:"v322",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,fb:{EV:r.EV,LA:r.LA,sp:r.sp,bat:r._bat||null,kind:r.kind,label:r.label,dist:r.dist,hitBoard:!!r.hitBoard,pens:(r.pens||[]).map(p=>p.what),hits:(r.hits||[]).map(p=>p.what)},view:R.view,zones:W3.zonesOut?W3.zonesOut():[],sb:W3.sbParts?W3.sbParts():[]};
   const js=JSON.stringify(o);let code;
   try{const cs=new CompressionStream("deflate-raw");const buf=await new Response(new Blob([js]).stream().pipeThrough(cs)).arrayBuffer();let bin="";const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)bin+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));code="GBR1:"+btoa(bin);}
   catch(e){code="GBR0:"+btoa(unescape(encodeURIComponent(js)));}
-  return `限界突破ベースボール v321 の場面の報告\n場面：フリーバッティング ${r.label||r.kind||""}（飛距離 ${r.dist!=null?r.dist+"m":"-"}・打球角度 ${Math.round(r.LA)}°）\n視点：${R.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
+  return `限界突破ベースボール v322 の場面の報告\n場面：フリーバッティング ${r.label||r.kind||""}（飛距離 ${r.dist!=null?r.dist+"m":"-"}・打球角度 ${Math.round(r.LA)}°）\n視点：${R.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
 function rptPack(v,slim){   /* 報告用に詰める：rptUnpack（tools/report.js）と対になる */
   if(typeof v==="number")return Number.isInteger(v)?v:Math.round(v*1000)/1000;
   if(Array.isArray(v)){if(v.length>=6&&v.every(q=>q&&typeof q==="object"&&!Array.isArray(q))){const ks=Object.keys(v[0]);const kj=ks.join();if(ks.length>=2&&v.every(q=>Object.keys(q).join()===kj)){
@@ -10471,11 +10458,11 @@ async function rptText(){const W=WATCH,R=G.replay;if(!R)return null;if(rptFbOK()
   const {ids}=wsIds(W);const th=s.r&&s.r._sc?s.r._sc.thumb:null;if(th)s.r._sc.thumb=null;let sj;try{sj=wscSer(s,ids);}finally{if(th)s.r._sc.thumb=th;}
   /* 報告を短くする（2026-12-16 州さん：2万字で切れてコピーできなかった）：数字は小数3桁に丸め、打球の通り道のような同じ形の並びは列ごとに前との差だけを並べる（GBR2）。
      それでも1万字を超える時は、選手の成績（g・s）を省く。読む側は tools/report.js の rptUnpack */
-  const o={v:"v321",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,view:W.view,spd:W.spd,teams:rptPack(W.teams),sc:rptPack(JSON.parse(sj)),inn:W.inn,top:W.top,runs:W.runs,line:W.line,scenes:(W.scenes||[]).length};
+  const o={v:"v322",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,view:W.view,spd:W.spd,teams:rptPack(W.teams),sc:rptPack(JSON.parse(sj)),inn:W.inn,top:W.top,runs:W.runs,line:W.line,scenes:(W.scenes||[]).length};
   let code=await rptZip(JSON.stringify(o),"GBR2:");
   if(code.length>10000){o.teams=rptPack(W.teams,true);o.slim=1;code=await rptZip(JSON.stringify(o),"GBR2:");}
   const lab=`${s.inn}回${s.top?"表":"裏"} ${s.name||""} ${scLabel(s)}`;
-  return `限界突破ベースボール v321 の場面の報告\n場面：${lab}\n視点：${W.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
+  return `限界突破ベースボール v322 の場面の報告\n場面：${lab}\n視点：${W.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
 function rptShow(t){const d=document.createElement("div");d.className="rptBox";d.innerHTML=`<div><b>この場面の報告</b><span style="font-size:13px;opacity:.8">自動でコピーできませんでした。下の文字を長押しで全部選んでコピーしてください。</span><textarea readonly></textarea><button type="button" class="gbR">閉じる</button></div>`;d.querySelector("textarea").value=t;d.querySelector("button").onclick=()=>d.remove();document.body.appendChild(d);const ta=d.querySelector("textarea");ta.focus();ta.select();}
 $("repRptBtn").addEventListener("click",async()=>{const b=$("repRptBtn");const R=G.replay;const was=R&&R.paused;if(R)R.paused=true;   /* 作っている間は止めておく */
   let t=null;try{t=await rptText();}catch(e){t=null;}if(R&&!was)R.paused=false;if(!t){b.title="報告できませんでした";return;}DBG.lastRpt=t;   /* テスト用に最後の報告を残す */
