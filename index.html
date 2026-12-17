@@ -2402,19 +2402,19 @@ const BOLT='<svg class="bolt" viewBox="0 0 24 24" role="img" aria-label="限界�
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 /* ---- エラーの記録：遊んでいる端末で起きたエラーを、直近50件までブラウザに残す（設定の「エラーの記録をコピー」で貼ってもらう） ---- */
 const ERR_KEY="genkai-errlog",ERR_MAX=50;
-const ERRLOG=(()=>{try{const a=JSON.parse(localStorage.getItem(ERR_KEY)||"[]");if(!Array.isArray(a))return [];const b=a.filter(e=>e&&e.v==="v335");if(b.length!==a.length)localStorage.setItem(ERR_KEY,JSON.stringify(b));return b;}catch(e){return [];}})();   /* 前の版のエラーは、新しい版を開いた時に消す（2026-12-08 州さん：「消す」ボタンをなくした代わり） */
+const ERRLOG=(()=>{try{const a=JSON.parse(localStorage.getItem(ERR_KEY)||"[]");if(!Array.isArray(a))return [];const b=a.filter(e=>e&&e.v==="v336");if(b.length!==a.length)localStorage.setItem(ERR_KEY,JSON.stringify(b));return b;}catch(e){return [];}})();   /* 前の版のエラーは、新しい版を開いた時に消す（2026-12-08 州さん：「消す」ボタンをなくした代わり） */
 let errUi=null;   /* 設定画面の表示を直す関数（画面ができてから入れる） */
 function errRec(kind,msg,stack){try{const m=String(msg||"").slice(0,300),s=String(stack||"").split("\n").slice(0,8).join("\n").slice(0,1200);
     let mode="";try{mode=typeof G!=="undefined"&&G?String(G.mode):"";}catch(e){}
     const last=ERRLOG[ERRLOG.length-1];
     let save=true;if(last&&last.m===m&&last.s===s){last.n=(last.n||1)+1;last.t2=new Date().toISOString();save=last.n<=3||last.n%60===0;}   /* 同じエラーが続いたら回数だけ数える（毎フレーム出るエラーで埋まらない） */
-    else{ERRLOG.push({t:new Date().toISOString(),v:"v335",k:kind,m,s,mode,n:1});while(ERRLOG.length>ERR_MAX)ERRLOG.shift();}
+    else{ERRLOG.push({t:new Date().toISOString(),v:"v336",k:kind,m,s,mode,n:1});while(ERRLOG.length>ERR_MAX)ERRLOG.shift();}
     if(save){try{localStorage.setItem(ERR_KEY,JSON.stringify(ERRLOG));}catch(e){}   /* 毎フレーム出るエラーで書き込み続けない */
     if(errUi)errUi();}}catch(e){}}
 window.addEventListener("error",e=>{if(e&&e.message)errRec("error",e.message,(e.error&&e.error.stack)||((e.filename||"")+":"+e.lineno+":"+e.colno));});
 window.addEventListener("unhandledrejection",e=>{const r=e&&e.reason;errRec("promise",r&&r.message||String(r),r&&r.stack);});
 {const ce=console.error.bind(console);console.error=(...a)=>{ce(...a);const x=a.find(v=>v&&v.stack);errRec("console",a.map(v=>v&&v.message||String(v)).join(" "),x&&x.stack);};}   /* 受け止めて画面には出さないエラー（3Dの準備に失敗など）も残す */
-function errText(){const h=[`限界突破ベースボール v335 のエラーの記録（${ERRLOG.length}件）`,`コピーした時刻：${new Date().toISOString()}`,`画面：${innerWidth}x${innerHeight}・倍率${devicePixelRatio||1}`,`端末：${navigator.userAgent}`,""];
+function errText(){const h=[`限界突破ベースボール v336 のエラーの記録（${ERRLOG.length}件）`,`コピーした時刻：${new Date().toISOString()}`,`画面：${innerWidth}x${innerHeight}・倍率${devicePixelRatio||1}`,`端末：${navigator.userAgent}`,""];
   ERRLOG.forEach((e,i)=>{h.push(`#${i+1} ${e.t}${e.n>1?`（${e.n}回・最後 ${e.t2}）`:""} ${e.v} ${e.k} 場面:${e.mode||"-"}`,e.m,e.s,"");});return h.join("\n");}
 /* 打球速度の表示用：打球の飛び方はそのまま、数字だけ実際の野球に近づける（250km/h以下は0.78倍、600km/hにかけて1倍へ） */
 const nf=n=>(n==null||n===""||isNaN(+n))?String(n??""):(+n).toLocaleString("ja-JP",{maximumFractionDigits:3});   /* 数字の3桁区切り（1,234） */
@@ -6886,7 +6886,7 @@ const W3=(()=>{
      スタジアムだけ。ベンチはホーム（後攻）が一塁側、ビジターが三塁側（攻守交代で選手が走っていく DUG と同じ側）。
      ベンチとブルペンの人は軽い人形（座る・手すりにもたれる・投げる・受ける）。ネクストの打者だけは選手と同じ人形で素振りをする */
   let BENCH=null;
-  const BN_K=0.95;   /* 軽い人形の倍率：立った高さ約1.9m（ふだんのグラウンドの選手＝選手の人形 FIG_SC と同じ。前は2.4mで、ベンチの選手の人形は3.6mと倍の大きさだった 2026-12-17 州さん） */
+  const BN_K=0.95*FIELD_SC;   /* 軽い人形の倍率：選手の人形を大きく描く時（FIG_SC*FIELD_SC、歩く時・打席以外の視点）と同じ高さ約3.6m。ベンチの箱もそれに合わせて大きく（2026-12-17 州さん） */
   function bnMats(){const L=c=>new T3.MeshLambertMaterial({color:plzCol(c)});return {jer:L(0xf1efe8),pnt:L(0xeeebe2),cap:L(0x1b2b4d),skin:L(0xf0c8a0),shoe:L(0x1a1a1e),mitt:L(0x8a5426)};}
   /* 人形：足もとが原点、前は +z。pose：sit（ベンチに座る）・lean（手すりにもたれる）・stand・crouch（捕手） */
   function bnDoll(M,pose,o){o=o||{};const G=new T3.Group(),B=(w,h,d,m,x,y,z,rx,ry,rz)=>{const q=new T3.Mesh(new T3.BoxGeometry(w,h,d),m);q.position.set(x,y,z);if(rx||ry||rz)q.rotation.set(rx||0,ry||0,rz||0);G.add(q);return q;};
@@ -6911,7 +6911,7 @@ const W3=(()=>{
   function benchBuild(){const root=new T3.Group();const sides=[];
     for(const s of [1,-1]){const team=s>0?1:0,M=bnMats();   /* 一塁側＝ホーム（後攻） */
       /* ベンチ：フェンスに沿わせ、グラウンドの側を開けた箱。屋根・奥の壁・低い前の壁と手すり・長いす */
-      const a0=15,a1=33,D=3.4,Hh=3.3;const P0=bnAt(s,a0,foulOff(a0)),P1=bnAt(s,a1,foulOff(a1));const len=Math.hypot(P1[0]-P0[0],P1[1]-P0[1])-0.6;
+      const a0=13,a1=35,D=5.2,Hh=5.4;const P0=bnAt(s,a0,foulOff(a0)),P1=bnAt(s,a1,foulOff(a1));const len=Math.hypot(P1[0]-P0[0],P1[1]-P0[1])-0.6;
       const dir=[(P1[0]-P0[0]),(P1[1]-P0[1])].map(v=>v/Math.hypot(P1[0]-P0[0],P1[1]-P0[1])),nrm=[s>0?dir[1]:-dir[1],s>0?-dir[0]:dir[0]];   /* nrm：フェンスの外向き */
       const cx=(P0[0]+P1[0])/2-nrm[0]*(D/2+0.1),cy=(P0[1]+P1[1])/2-nrm[1]*(D/2+0.1);
       const S=new T3.Group(),L=c=>new T3.MeshLambertMaterial({color:plzCol(c)}),wall=L(0x1d2533),floor=L(0x30353f),roof=L(0xe4e0d4),pad=L(0x24345a),wood=L(0xb98a55),metal=L(0x9aa0aa),glow=new T3.MeshBasicMaterial({color:plzCol(0xfff1cc)});
@@ -6930,7 +6930,7 @@ const W3=(()=>{
       /* 選手の人形（重いので、目に入りやすい人だけ）：手すりにもたれる2人と、腕を組んで立つ監督 */
       const toG=(lx,lz)=>{const v=new T3.Vector3(lx,0,lz);SM.updateMatrixWorld(true);v.applyMatrix4(SM.matrixWorld);return [v.x,-v.z];},fy=gameYaw(-nrm[0],-nrm[1]);
       const figs=[[-len*0.18,"lean",0.25],[len*0.22,"lean",-0.2],[len*0.4,"mgr",0]].map(([lx,kind,ly])=>{const f=new Figure({jersey:0xf1efe8,pants:0xeeebe2,cap:0x1b2b4d,sock:0x1b2b4d,under:0x1b2b4d,number:kind==="mgr"?"77":String(10+Math.floor(plzRnd(lx,9)*60)),numColor:0x1b2b4d});
-        const [gx,gy]=toG(lx,kind==="mgr"?D/2-1.3:D/2-0.75);f.k=FIG_SC;f.place(gx,gy,fy+ly,false);f.kind=kind;return f;});
+        const [gx,gy]=toG(lx,kind==="mgr"?D/2-1.8:D/2-1.1);f.k=FIG_SC*FIELD_SC;f.place(gx,gy,fy+ly,false);f.kind=kind;return f;});
       {const cb=new T3.Mesh(new T3.BoxGeometry(len,Hh+0.3,D+0.7),new T3.MeshBasicMaterial({visible:false}));cb.position.set(cx,(Hh+0.3)/2,-cy);cb.rotation.copy(SM.rotation);cb.updateMatrixWorld(true);coll(cb,"ベンチ");}   /* 歩く時・打球の当たり */
       /* ブルペン：外野フェンスのすぐ後ろ、客席を掘り下げた所（10-core の PEN_A・PEN_D。フェンウェイ・パークのような形）。投手は中堅の側から、ポールの方の捕手へ投げる */
       const at=(a,d)=>{const R=fenceDist(a)+d;return [Math.sin(a*D2R)*R,Math.cos(a*D2R)*R];},aP=s*((PEN_A[0]+PEN_A[1])/2-4.6),dl=2.4,aC=aP+s*(18.44*0.9/(fenceDist(aP)+dl))/D2R;
@@ -6948,7 +6948,7 @@ const W3=(()=>{
       /* ブルペンの投手と捕手も選手の人形（投手は本物の投球フォーム） */
       pit.visible=false;cat.visible=false;
       const fP=new Figure({jersey:0xf1efe8,pants:0xeeebe2,cap:0x1b2b4d,sock:0x1b2b4d,under:0x1b2b4d,glove:true,number:"",numColor:0x1b2b4d}),fC=new Figure({jersey:0xf1efe8,pants:0xeeebe2,cap:0x1b2b4d,sock:0x1b2b4d,under:0x1b2b4d,gear:true,number:"",numColor:0x1b2b4d});
-      for(const f of [fP,fC])f.k=FIG_SC;fP.place(pm0[0],pm0[1],gameYaw(pc[0]-pm0[0],pc[1]-pm0[1]),false,0.3);fC.place(pc[0],pc[1],gameYaw(pm0[0]-pc[0],pm0[1]-pc[1]),false,0.04);
+      for(const f of [fP,fC])f.k=FIG_SC*FIELD_SC;fP.place(pm0[0],pm0[1],gameYaw(pc[0]-pm0[0],pc[1]-pm0[1]),false,0.3);fC.place(pc[0],pc[1],gameYaw(pm0[0]-pc[0],pm0[1]-pc[1]),false,0.04);
       sides.push({s,team,M,band,pit,cat,ball,pm0,pc,ph:s>0?0:1.7,figs,fP,fC,doorIn:at(PEN_A[1]-1,1.5)});}
     scene.add(root);
     /* ネクストバッターズサークルの打者（選手と同じ人形とバット）。輪は地面の絵（10-core）に描いてある（±12.1, -5.1） */
@@ -8449,7 +8449,7 @@ const W3=(()=>{
     const figOf=a=>a.def===FIELDERS[0]?figures.pitcher:a.def===FIELDERS[1]?figures.catcher:figures.fielders.find(f=>f.def===a.def);
     figures.catcher.setVisible(t>0.35||pre||G.mode==="replay"||(WATCH&&WATCH.view!=="bat"))   /* リプレイ中はずっと表示 */;
     const rp0=G.mode==="replay"||G._pre;if(!rp0)res._crt=(res._crt||0)+dt;   /* 打球後の時間（実際の時計）。早送りでも視点の切り替えは同じ速さで */
-    const blend=rp0?smooth(clamp((t-0.12)/0.35,0,1)):((res._crt||0)*(G.field.rate||1)>=0.15?1:0);   /* 打って0.15秒で中継カメラへ切り替え（体の大きさも同時に） */const bigV=!!(WATCH&&WATCH.view&&WATCH.view!=="bat");   /* 観戦モードの打席以外の視点：投球中から大きい姿（打った瞬間に大きくならない） */
+    const blend=rp0?smooth(clamp((t-0.12)/0.35,0,1)):((res._crt||0)*(G.field.rate||1)>=0.15?1:0);   /* 打って0.15秒で中継カメラへ切り替え（体の大きさも同時に） */const bigV=!!(WATCH&&WATCH.view&&(WATCH.view!=="bat"||WALK.on));   /* 観戦モードの打席以外の視点：投球中から大きい姿（打った瞬間に大きくならない） */
     const fsc=FIG_SC*((G.mode==="replay"||G._pre||bigV)?FIELD_SC:lerp(1,FIELD_SC,blend));
     for(const f of [figures.pitcher,figures.catcher,...figures.fielders]){f.k=fsc;if(f._vis===false)f.setVisible(true);}   /* 攻守交代でベンチへ戻って隠れた選手も、プレーの間は必ず出す（交代の最中に開いたリプレーで、一塁手が最後まで透明だった 2026-12-16 州さん） */figures.pitcher.k=fsc*pTall();
     let ballW=null;
@@ -9047,7 +9047,7 @@ const W3=(()=>{
     else{
     if(G.mode==="change"&&G.chg&&!G.chg._st)G.chg._st=[figures.pitcher,figures.catcher,...figures.fielders].map(f=>f&&f._vis!==false&&G.chg.t<0.3?[f.root.position.x,-f.root.position.z]:null);   /* 攻守交代の始まり（2026-12-02 州さん）：引き上げる選手は、決まった守備位置からではなく、その時いた所から歩き出す（守備位置へ一瞬で飛んでから歩き出し、カクッと見えた）。下で守備位置に置き直す前に取る */
     {const nr=G.mode==="intro"?0.4:0.05;if(camera.near!==nr||camera.far!==1600){camera.near=nr;camera.far=1600;camera.updateProjectionMatrix();}}   /* 試合前の場面は手前を少し離す（奥の階段・壁の奥行きの精度が足りず、ちらついていた 2026-12-16 州さん） */scene.fog.near=150;scene.fog.far=520;ball.castShadow=true;if(ball.scale.x!==1)ball.scale.setScalar(1);   /* 打席・投球の間は球をいつもの大きさに（横画面で「もう1試合」の後、投手の手の球が巨大なままだった。投球練習の球は下で大きくする） */
-    fcam=null;if(trail)trail.visible=false;figures.catcher.setVisible(false);figures.batter.setVisible(true);if(batMesh)batMesh.visible=true;   /* バットも毎回表示に戻す（試合開始前の場面で隠したまま、飛ばすと透明のままだった） */   /* 打者は毎回表示に戻す（攻守交代の前半で隠したまま、タイムからリプレイを見ると消えていた） */const bigV=(!!(WATCH&&WATCH.view&&WATCH.view!=="bat"&&!WATCH.over)&&!vsHoldCam())||!!(G._pre&&G.replay),sc0=FIG_SC*((bigV||G.mode==="pchange"||G.mode==="change"||G.mode==="intro")?FIELD_SC:1);   /* 投手交代・攻守交代・試合開始前の場面は、打席の視点を選んでいても守備と同じ大きさで描く（打席の視点だと試合開始前の選手が小さかった） */   /* 観戦モードの打席以外の視点：リプレイと同じく投球中から大きい姿 */   /* リプレイの投球の部分はいつも大きい姿（2026-12-03 州さん：試合が終わった後に見返す三振で、人が小さかった） */for(const f of [figures.batter,figures.pitcher,figures.catcher,...figures.fielders])f.k=sc0;figures.pitcher.k=sc0*pTall();batMesh.scale.setScalar(BAT_SC*(sc0/FIG_SC));landMark.visible=false;ballShadow.visible=false;ballGlow.visible=false;ball.scale.setScalar(1);ball.material.depthTest=true;ball.renderOrder=0;   /* フェンスにめり込んだボールは奥行きを無視して描く。その設定が次の打席に残り、捕手のボールが審判の体を透けて見えていた */
+    fcam=null;if(trail)trail.visible=false;figures.catcher.setVisible(false);figures.batter.setVisible(true);if(batMesh)batMesh.visible=true;   /* バットも毎回表示に戻す（試合開始前の場面で隠したまま、飛ばすと透明のままだった） */   /* 打者は毎回表示に戻す（攻守交代の前半で隠したまま、タイムからリプレイを見ると消えていた） */const bigV=(!!(WATCH&&WATCH.view&&(WATCH.view!=="bat"||WALK.on)&&!WATCH.over)&&!vsHoldCam())||!!(G._pre&&G.replay)   /* 歩いている時は、前に選んだ視点が「打席」でも大きい姿（小さくて見えなかった 2026-12-17 州さん） */,sc0=FIG_SC*((bigV||G.mode==="pchange"||G.mode==="change"||G.mode==="intro")?FIELD_SC:1);   /* 投手交代・攻守交代・試合開始前の場面は、打席の視点を選んでいても守備と同じ大きさで描く（打席の視点だと試合開始前の選手が小さかった） */   /* 観戦モードの打席以外の視点：リプレイと同じく投球中から大きい姿 */   /* リプレイの投球の部分はいつも大きい姿（2026-12-03 州さん：試合が終わった後に見返す三振で、人が小さかった） */for(const f of [figures.batter,figures.pitcher,figures.catcher,...figures.fielders])f.k=sc0;figures.pitcher.k=sc0*pTall();batMesh.scale.setScalar(BAT_SC*(sc0/FIG_SC));landMark.visible=false;ballShadow.visible=false;ballGlow.visible=false;ball.scale.setScalar(1);ball.material.depthTest=true;ball.renderOrder=0;   /* フェンスにめり込んだボールは奥行きを無視して描く。その設定が次の打席に残り、捕手のボールが審判の体を透けて見えていた */
     const bm=b.hand==="R"?1:-1;
     figures.batter.place(-batX()*bm,0.02,bm>0?Math.PI/2:-Math.PI/2,bm<0);
     figures.pitcher.place(0,PITCH_Y2,0,p.hand!=="R",0);
@@ -10125,7 +10125,7 @@ function render(dt){
   if(G.mode==="replay"&&W3.walk&&W3.walk.on){G._wkRes=true;try{wkClose();}catch(e){}}
   else if(G._wkRes&&G.mode!=="replay"){if(!WATCH||!inGame)G._wkRes=false;else if($("scrPause").hidden&&!paused){G._wkRes=false;try{wkOpen();}catch(e){}}}   /* タイムの一覧から開いた時は、一覧を閉じて試合に戻ってから歩き直す */
   ctx.clearRect(0,0,W,H);
-  ctx.save();ctx.font=`600 ${Math.round(Math.max(9,U*0.022))}px ${css("--f-body")}`;ctx.textAlign="right";ctx.textBaseline="bottom";ctx.fillStyle="rgba(230,236,248,.32)";ctx.fillText("v335",W-6,H-4);ctx.restore();   /* 版数（スクショでどの版か分かるように） */
+  ctx.save();ctx.font=`600 ${Math.round(Math.max(9,U*0.022))}px ${css("--f-body")}`;ctx.textAlign="right";ctx.textBaseline="bottom";ctx.fillStyle="rgba(230,236,248,.32)";ctx.fillText("v336",W-6,H-4);ctx.restore();   /* 版数（スクショでどの版か分かるように） */
   {const rb=$("replayBar");const want=G.mode!=="replay"||!!G._dbEndRep;   /* ダービーの結果の画面の後ろのリプレーは、操作のボタンを出さない */if(rb.hidden!==want)rb.hidden=want;const sk=$("repSkipBtn");if(sk.hidden!==want)sk.hidden=want;for(const id of ["repPauseBtn","repBackBtn","repShareBtn","repRptBtn"]){const e=$(id);const w2=id==="repRptBtn"?(want||!DB.debug||!(WATCH||rptFbOK())):want;if(e.hidden!==w2){e.hidden=w2;if(!w2&&id!=="repRptBtn"&&id!=="repShareBtn")repPauseMark();}}const bd=$("repBand");if(bd.hidden!==want)bd.hidden=want;const five=!$("repRptBtn").hidden;if(!bd.classList.contains("four"))bd.classList.add("four");if(bd.classList.contains("five")!==five)bd.classList.toggle("five",five);}   /* シェア（準備中）はいつも、報告はデバッグモードの時だけ一番上に */   /* 報告ボタンは、報告を作れる場面だけ */   /* リプレーのスキップは試合前と同じ右下のボタン */
   {const ib=$("introSkipBtn");const iw=!(inGame&&WATCH&&G.mode==="intro"&&G.intro&&G.intro.full);if(ib.hidden!==iw)ib.hidden=iw;}   /* 試合開始前の場面だけ「スキップ」 */
   {const vb=$("viewBar");const want=(W3.walk&&W3.walk.on)||!WATCH||G.mode==="replay"||G.mode==="over"||!inGame||(G.mode==="intro"&&!!G.intro&&!!G.intro.full)||vsMe()||!$("vsPitch").hidden||vsHoldCam();   /* CPU対戦：自分で打つ・投げる時は視点のボタンを出さない（打席の視点・投手の後ろに決まる。球種のボタンと重なる） */   /* 開始前の場面は視点が決まっているので出さない（右下は「スキップ」だけ） */if(vb.hidden!==want)vb.hidden=want;{const wb=$("walkBtn"),wh=!!(WATCH&&WATCH.vs)||(!(W3.walk&&W3.walk.on)&&(G.mode==="replay"||G.mode==="over"||(G.mode==="intro"&&!!G.intro&&!!G.intro.full)));   /* リプレー中・試合前の映像・試合後は歩けない（2026-12-08 州さん：リプレーの打球を捕りに行けていた） */if(wb.hidden!==wh)wb.hidden=wh;}}   /* CPU対戦では歩かない（2026-12-05 州さん：牽制の時などに「歩く」が出ていた） */
@@ -10667,11 +10667,11 @@ $("weScenes").addEventListener("click",e=>{const b=e.target.closest("button.scRo
    中身は JSON を deflate して base64 にしたもの（圧縮できない端末では、そのまま base64） */
 /* フリーバッティングの報告：打球の数字（速さ・角度・方向・打者）と、崩れた所・壊れたスコアボード。手元で同じ打球を計算し直して調べる（tools/report.js） */
 function rptFbOK(){const R=G.replay,r=R&&R.res;return !WATCH&&!!(r&&r.EV!=null&&r.LA!=null&&r.sp!=null);}
-async function rptFb(){const R=G.replay,r=R.res;const o={v:"v335",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,fb:{EV:r.EV,LA:r.LA,sp:r.sp,bat:r._bat||null,kind:r.kind,label:r.label,dist:r.dist,hitBoard:!!r.hitBoard,pens:(r.pens||[]).map(p=>p.what),hits:(r.hits||[]).map(p=>p.what)},view:R.view,zones:W3.zonesOut?W3.zonesOut():[],sb:W3.sbParts?W3.sbParts():[]};
+async function rptFb(){const R=G.replay,r=R.res;const o={v:"v336",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,fb:{EV:r.EV,LA:r.LA,sp:r.sp,bat:r._bat||null,kind:r.kind,label:r.label,dist:r.dist,hitBoard:!!r.hitBoard,pens:(r.pens||[]).map(p=>p.what),hits:(r.hits||[]).map(p=>p.what)},view:R.view,zones:W3.zonesOut?W3.zonesOut():[],sb:W3.sbParts?W3.sbParts():[]};
   const js=JSON.stringify(o);let code;
   try{const cs=new CompressionStream("deflate-raw");const buf=await new Response(new Blob([js]).stream().pipeThrough(cs)).arrayBuffer();let bin="";const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)bin+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));code="GBR1:"+btoa(bin);}
   catch(e){code="GBR0:"+btoa(unescape(encodeURIComponent(js)));}
-  return `限界突破ベースボール v335 の場面の報告\n場面：フリーバッティング ${r.label||r.kind||""}（飛距離 ${r.dist!=null?r.dist+"m":"-"}・打球角度 ${Math.round(r.LA)}°）\n視点：${R.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
+  return `限界突破ベースボール v336 の場面の報告\n場面：フリーバッティング ${r.label||r.kind||""}（飛距離 ${r.dist!=null?r.dist+"m":"-"}・打球角度 ${Math.round(r.LA)}°）\n視点：${R.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
 function rptPack(v,slim){   /* 報告用に詰める：rptUnpack（tools/report.js）と対になる */
   if(typeof v==="number")return Number.isInteger(v)?v:Math.round(v*1000)/1000;
   if(Array.isArray(v)){if(v.length>=6&&v.every(q=>q&&typeof q==="object"&&!Array.isArray(q))){const ks=Object.keys(v[0]);const kj=ks.join();if(ks.length>=2&&v.every(q=>Object.keys(q).join()===kj)){
@@ -10687,11 +10687,11 @@ async function rptText(){const W=WATCH,R=G.replay;if(!R)return null;if(rptFbOK()
   const {ids}=wsIds(W);const th=s.r&&s.r._sc?s.r._sc.thumb:null;if(th)s.r._sc.thumb=null;let sj;try{sj=wscSer(s,ids);}finally{if(th)s.r._sc.thumb=th;}
   /* 報告を短くする（2026-12-16 州さん：2万字で切れてコピーできなかった）：数字は小数3桁に丸め、打球の通り道のような同じ形の並びは列ごとに前との差だけを並べる（GBR2）。
      それでも1万字を超える時は、選手の成績（g・s）を省く。読む側は tools/report.js の rptUnpack */
-  const o={v:"v335",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,view:W.view,spd:W.spd,teams:rptPack(W.teams),sc:rptPack(JSON.parse(sj)),inn:W.inn,top:W.top,runs:W.runs,line:W.line,scenes:(W.scenes||[]).length};
+  const o={v:"v336",at:new Date().toISOString(),scr:[innerWidth,innerHeight,devicePixelRatio],ua:navigator.userAgent,view:W.view,spd:W.spd,teams:rptPack(W.teams),sc:rptPack(JSON.parse(sj)),inn:W.inn,top:W.top,runs:W.runs,line:W.line,scenes:(W.scenes||[]).length};
   let code=await rptZip(JSON.stringify(o),"GBR2:");
   if(code.length>10000){o.teams=rptPack(W.teams,true);o.slim=1;code=await rptZip(JSON.stringify(o),"GBR2:");}
   const lab=`${s.inn}回${s.top?"表":"裏"} ${s.name||""} ${scLabel(s)}`;
-  return `限界突破ベースボール v335 の場面の報告\n場面：${lab}\n視点：${W.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
+  return `限界突破ベースボール v336 の場面の報告\n場面：${lab}\n視点：${W.view}　画面：${innerWidth}x${innerHeight}\n（このあとに、気になったところを一言）\n---\n${code}`;}
 function rptShow(t){const d=document.createElement("div");d.className="rptBox";d.innerHTML=`<div><b>この場面の報告</b><span style="font-size:13px;opacity:.8">自動でコピーできませんでした。下の文字を長押しで全部選んでコピーしてください。</span><textarea readonly></textarea><button type="button" class="gbR">閉じる</button></div>`;d.querySelector("textarea").value=t;d.querySelector("button").onclick=()=>d.remove();document.body.appendChild(d);const ta=d.querySelector("textarea");ta.focus();ta.select();}
 $("repRptBtn").addEventListener("click",async()=>{const b=$("repRptBtn");const R=G.replay;const was=R&&R.paused;if(R)R.paused=true;   /* 作っている間は止めておく */
   let t=null;try{t=await rptText();}catch(e){t=null;}if(R&&!was)R.paused=false;if(!t){b.title="報告できませんでした";return;}DBG.lastRpt=t;   /* テスト用に最後の報告を残す */
