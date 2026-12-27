@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>通信の確認</title>
+<style>body{margin:0;padding:24px 20px;font:700 17px/1.7 system-ui,sans-serif;background:#0b1a33;color:#fff}h1{font-size:22px;margin:0 0 8px}h2{font-size:18px;margin:32px 0 6px}#a,#b{font-size:20px;min-height:3.4em;white-space:pre-line}b{color:#ffc93c}button{font:800 17px system-ui;padding:12px 20px;border:0;border-radius:12px;background:#ffc93c;color:#0b1a33}a{color:#9fd0ff;word-break:break-all}</style></head><body>
+<h1>通信の確認</h1><div id="a">つないでいます…</div><h2>2台で試す</h2><div id="b"><button id="go">部屋を作る</button></div>
+<script>
+const H=new URLSearchParams(location.search).get("host")||"wss://genkai-relay.genkai-baseball.workers.dev";
+const $=i=>document.getElementById(i),key=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,"0")).join(""),code=()=>String(crypto.getRandomValues(new Uint32Array(1))[0]%10000).padStart(4,"0"),wait=ms=>new Promise(r=>setTimeout(r,ms));
+function con(room,make){return new Promise((ok,ng)=>{const w=new WebSocket(H+"/r/"+room+"?k="+key()+(make?"&make=1":""));w.on={};const t=setTimeout(()=>ng(new Error("時間切れ")),9000);
+  w.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(_){return;}if(m.sys==="in"){clearTimeout(t);w.info=m;ok(w);}else if(m.sys==="no"){clearTimeout(t);ng(new Error(m.why));}if(m.ping!=null)w.send(JSON.stringify({pong:m.ping}));if(m.pong!=null&&w.pg)w.pg(m.pong);if(m.sys&&w.sysf)w.sysf(m.sys);};
+  w.onerror=()=>{clearTimeout(t);ng(new Error("つながらない"));};});}
+async function make(){for(let i=0;i<5;i++){const c=code();try{return [c,await con(c,true)];}catch(e){if(e.message!=="taken")throw e;}}throw new Error("部屋が作れない");}
+async function pings(w,n){const L=[];for(let i=0;i<n;i++){const t0=performance.now(),r=await Promise.race([new Promise(k=>{w.pg=p=>{if(p===i)k(performance.now()-t0);};w.send(JSON.stringify({ping:i}));}),wait(4000)]);if(r!=null)L.push(r);await wait(80);}L.sort((a,b)=>a-b);return {n:L.length,mid:Math.round(L[L.length>>1]),max:Math.round(L[L.length-1])};}
+const txt=(r,n)=>"往復 "+r.mid+"ミリ秒（一番遅い時 "+r.max+"）\n届いた数 "+r.n+"/"+n;
+(async()=>{const q=new URLSearchParams(location.search).get("r");
+  if(q&&/^\d{4}$/.test(q)){$("a").textContent="";$("b").textContent="相手の部屋に入っています…";try{const w=await con(q);const r=await pings(w,20);$("b").textContent="つながりました！\n"+txt(r,20);}catch(e){$("b").textContent=({none:"部屋が見つかりません。作り直してください",full:"もう2人入っています"})[e.message]||"失敗："+e.message;}return;}
+  try{const [c,a]=await make(),b=await con(c);const r=await pings(a,20);$("a").textContent="つながりました！\n"+txt(r,20);a.send("bye");}catch(e){$("a").textContent="失敗："+e.message;}
+})();
+$("go").onclick=async()=>{const B=$("b");B.textContent="部屋を作っています…";try{const [c,w]=await make(),u=location.origin+location.pathname+"?r="+c;B.innerHTML="もう1台でこれを開く<br><a></a><br><button>LINEなどで送る</button>";B.querySelector("a").textContent=u;B.querySelector("a").href=u;
+  B.querySelector("button").onclick=async()=>{try{if(navigator.share)await navigator.share({url:u});else{await navigator.clipboard.writeText(u);B.querySelector("button").textContent="コピーしました";}}catch(e){}};
+  const go=async()=>{B.textContent="相手が来ました。測っています…";const r=await pings(w,20);B.textContent="つながりました！\n"+txt(r,20);};w.sysf=s=>{if(s==="on"){w.sysf=null;go();}};}catch(e){B.textContent="失敗："+e.message;}};
+</script></body></html>
