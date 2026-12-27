@@ -1,7 +1,7 @@
 {
   "name": "限界突破ベースボール",
   "short_name": "限界突破",
-  "description": "打球速度8000km/hで球場がこわれる、限界突破の野球ゲーム。",
+  "description": "投手も打者も限界突破。無料ですぐ遊べます。",
   "lang": "ja",
   "start_url": "./",
   "scope": "./",
