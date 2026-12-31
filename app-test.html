@@ -1,0 +1,5 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>アプリで開く確認</title>
+<style>body{margin:0;padding:24px 20px;font:700 17px/1.7 system-ui,sans-serif;background:#0b1a33;color:#fff}h1{font-size:22px;margin:0 0 8px}ol{padding-left:1.4em;margin:0 0 24px}a{display:block;margin:0 0 16px;padding:14px 18px;border-radius:14px;background:#ffc93c;color:#0b1a33;text-align:center;text-decoration:none;font-weight:800}p{margin:0 0 16px;color:#c9d6f2}</style></head><body>
+<h1>アプリで開く確認</h1><p id="s"></p><ol><li>ホーム画面にゲームを追加した iPhone で、このページを Safari で開く</li><li>下のボタンを1つずつ押す</li><li>ホーム画面のアプリが開いたか、開いた時に「友達と対戦」の画面になったかを見る</li></ol>
+<a href="webapp://genkai-baseball.github.io/">1. アプリを開く</a><a href="webapp://genkai-baseball.github.io/?net">2. アプリの「友達と対戦」を開く</a>
+<script>const m=/OS (\d+)_(\d+)/.exec(navigator.userAgent);document.getElementById("s").textContent="いまの画面："+(navigator.standalone?"アプリ":"ブラウザ")+(m?"　iOS "+m[1]+"."+m[2]+"（表示は実際の番号と違うことがあります）":"");</script></body></html>
