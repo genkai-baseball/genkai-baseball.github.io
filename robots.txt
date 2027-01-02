@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://genkai-baseball.github.io/sitemap.xml
